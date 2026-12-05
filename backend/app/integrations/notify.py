@@ -4,6 +4,7 @@ Every notification is persisted with its delivery status, de-duplicated by a key
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import smtplib
 from email.message import EmailMessage
@@ -75,6 +76,19 @@ def notify_new_criticals(db: Session, tenant_id: int, findings: list[Finding], s
              sorted(findings, key=lambda x: -x.risk_score)[:20]]
     send(db, tenant_id, "critical_findings", f"{len(findings)} new Critical finding(s) from scan #{scan.id}",
          "\n".join(lines), dedup_key=f"critical:scan:{scan.id}", recipients=_analyst_emails(db, tenant_id))
+    return len(findings)
+
+
+def notify_escalated_criticals(db: Session, tenant_id: int, findings: list[Finding], *, reason: str) -> int:
+    """Findings that became Critical without a new scan (asset re-classified, new KEV entry, weight change)."""
+    if not findings:
+        return 0
+    lines = [f"- {f.cve_id or f.title} on {f.asset.name}: risk {f.risk_score:.1f}" for f in
+             sorted(findings, key=lambda x: -x.risk_score)[:20]]
+    ids = ",".join(str(i) for i in sorted(f.id for f in findings))
+    key = "escalated:" + hashlib.sha256(ids.encode()).hexdigest()[:40]
+    send(db, tenant_id, "critical_findings", f"{len(findings)} finding(s) became Critical ({reason})",
+         "\n".join(lines), dedup_key=key, recipients=_analyst_emails(db, tenant_id))
     return len(findings)
 
 

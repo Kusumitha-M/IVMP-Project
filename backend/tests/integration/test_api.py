@@ -245,3 +245,22 @@ def test_admin_user_management(client, users):
     assert client.post("/api/v1/auth/login", json={"email": "new@test.local", "password": PW}).status_code == 401
     me = client.get("/api/v1/auth/me", headers=admin).json()
     assert client.patch(f"/api/v1/users/{me['id']}", headers=admin, json={"role": "analyst"}).status_code == 400
+
+
+def test_escalation_to_critical_notifies_and_records_skipped_channels(client, users, kev):
+    """A finding that becomes Critical through re-classification (no new scan) triggers an alert."""
+    analyst, admin = login(client, "analyst@test.local"), login(client, "admin@test.local")
+    upload(client, analyst, "trivy_rootfs_lab-app_v1.json")
+    before = client.get("/api/v1/notifications", headers=analyst).json()["total"]
+    bands = {f["cve_id"]: f["risk_band"] for f in client.get("/api/v1/findings?size=50", headers=analyst).json()["items"]}
+    assert bands["CVE-2021-44228"] != "Critical"          # unclassified asset: internal, criticality 3
+    asset = client.get("/api/v1/assets", headers=analyst).json()["items"][0]
+    client.patch(f"/api/v1/assets/{asset['id']}", headers=analyst, json={"criticality": 5, "exposure": "internet"})
+    items = client.get("/api/v1/notifications", headers=analyst).json()["items"]
+    assert len(items) == before + 1 and "became Critical" in items[0]["subject"] and "CVE-2021-44228" in items[0]["body"]
+    # e-mail / Slack are not configured in tests -> recorded as skipped, never silently dropped
+    deliveries = client.get("/api/v1/notifications/deliveries", headers=admin).json()["items"]
+    assert {d["channel"] for d in deliveries} >= {"email", "slack"} and {d["status"] for d in deliveries} == {"skipped"}
+    # the same escalation is not re-announced by a later rescore
+    assert client.post("/api/v1/risk/rescore", headers=analyst).status_code == 200
+    assert client.get("/api/v1/notifications", headers=analyst).json()["total"] == before + 1

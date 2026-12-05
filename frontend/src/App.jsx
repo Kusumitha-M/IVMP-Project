@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import { useAuth } from "./lib/auth";
+import Account from "./pages/Account";
 import Admin from "./pages/Admin";
 import AssetDetail from "./pages/AssetDetail";
 import Assets from "./pages/Assets";
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="ml" element={<MlModel />} />
         <Route path="reports" element={<Reports />} />
         <Route path="notifications" element={<Notifications />} />
+        <Route path="account" element={<Account />} />
         <Route path="admin/*" element={<Admin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

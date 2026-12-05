@@ -52,7 +52,7 @@
   "name": "Reports generated + audit chain intact",
   "ok": true,
   "detail": {
-   "pdf_bytes": 3277,
+   "pdf_bytes": 3224,
    "csv_rows": 44,
    "audit": {
     "valid": true,

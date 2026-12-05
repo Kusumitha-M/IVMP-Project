@@ -110,4 +110,15 @@ test("admin sees user & role management", async ({ page }) => {
   await page.getByRole("link", { name: "System" }).click();
   await expect(page.getByText("Task Backend")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/18_admin_system.png`, fullPage: true });
+
+  await page.getByRole("link", { name: /^Notifications/ }).click();
+  await expect(page.getByText("External deliveries (e-mail, Slack)")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/19_notifications.png`, fullPage: true });
+
+  // self-service MFA: setup shows a QR code + key; not enabled here (that would need a TOTP generator)
+  await page.getByTitle("My account: password and MFA").click();
+  await expect(page.getByText("Multi-factor authentication (TOTP)")).toBeVisible();
+  await page.getByRole("button", { name: "Set up MFA" }).click();
+  await expect(page.getByAltText("QR code for the authenticator app")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/20_account_mfa_setup.png`, fullPage: true });
 });

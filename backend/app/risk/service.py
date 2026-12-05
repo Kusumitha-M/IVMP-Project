@@ -95,9 +95,14 @@ def rescore_tenant(db: Session, tenant_id: int, asset_id: int | None = None) -> 
     if asset_id:
         q = q.where(Finding.asset_id == asset_id)
     findings = list(db.execute(q).scalars())
+    before = {f.id: f.risk_band for f in findings}
     total = 0
     for i in range(0, len(findings), 1000):
         total += score_findings(db, findings[i:i + 1000], tenant_id)
+    escalated = [f for f in findings if f.risk_band == "Critical" and before.get(f.id) != "Critical"]
+    if escalated:  # e.g. asset re-classified as internet-facing, or a CVE newly added to KEV by the nightly sync
+        from app.integrations.notify import notify_escalated_criticals
+        notify_escalated_criticals(db, tenant_id, escalated, reason="asset context changed" if asset_id else "re-scoring")
     return total
 
 

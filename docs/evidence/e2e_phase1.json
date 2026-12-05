@@ -62,7 +62,7 @@
   "name": "Assets & CVEs created; asset classified",
   "ok": true,
   "detail": {
-   "assets": 2,
+   "assets": 1,
    "open_findings": 44,
    "unique_cves": 44,
    "rescored": 44
@@ -118,7 +118,7 @@
      {
       "feature": "age_days_log",
       "label": "Age of the CVE",
-      "value": 7.497503280639648,
+      "value": 7.497521877288818,
       "shap": -2.2747
      },
      {
@@ -146,7 +146,7 @@
    {
     "feature": "age_days_log",
     "label": "Age of the CVE",
-    "value": 7.497503280639648,
+    "value": 7.497521877288818,
     "shap": -2.2747
    },
    {

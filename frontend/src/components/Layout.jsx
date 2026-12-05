@@ -52,7 +52,7 @@ export default function Layout() {
               Notifications{unread > 0 && <span className="ml-1 rounded-full bg-red-800 px-1.5 text-[11px] text-white num">{unread}</span>}
             </NavLink>
           )}
-          <span className="text-ink-muted">{user.email} · {titleCase(user.role)}</span>
+          <NavLink to="/account" className="text-ink-muted hover:text-ink" title="My account: password and MFA">{user.email} · {titleCase(user.role)}</NavLink>
           <button className="btn" onClick={logout}>Sign out</button>
         </header>
         <main className="min-w-0 flex-1 p-6"><Outlet /></main>
