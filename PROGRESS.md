@@ -2,43 +2,64 @@
 
 Legend: ✅ done and verified by tests · 🟡 in progress (code written, not yet fully verified) · ⬜ pending · ⛔ blocked
 
-_Last updated: 2026-12-05 13:25 IST_
+_Last updated: 2026-12-05 14:40 IST_
 
 ## ⛔ BLOCKER (needs the project owner)
-**Drive C: is 100% full (0 MB free).** Docker Desktop stores its virtual disk at
-`C:\Users\Manoj\AppData\Local\Docker\wsl\disk\docker_data.vhdx` (36 GB). Pulling the scanner/lab images
-(ZAP, Juice Shop, DVWA, Trivy, Nmap, Redis, PostgreSQL) grew it until C: filled up, and the Docker engine
-then stopped responding (HTTP 500). PostgreSQL, Trivy and all container work are blocked until space is freed.
-Nothing has been deleted. Options (owner's choice):
-1. **Recommended:** Docker Desktop → Settings → Resources → Advanced → *Disk image location* → move to `D:\DockerData`
-   (D: has ~406 GB free). Restart Docker Desktop.
-2. Free space on C: (e.g. `pip cache purge` frees ~2.8 GB of re-downloadable package cache; empty Recycle Bin;
-   Windows Disk Clean-up).
-3. After Docker is running again: remove the large ZAP image if space is tight (`docker rmi zaproxy/zap-stable`)
-   and re-pull it only when the ZAP scan is run.
+**Docker Desktop engine is not responding (HTTP 500 on every API call).** Root cause: drive C: filled up because
+Docker's virtual disk lives at `C:\Users\Manoj\AppData\Local\Docker\wsl\disk\docker_data.vhdx` (36 GB).
+C: now has ~8.8 GB free, but the engine did not recover; `docker desktop restart` timed out (processes did not stop).
+I did **not** force-kill Docker or run `wsl --shutdown`, because that would stop any other WSL/Docker work on the machine.
+Owner action (in order):
+1. Quit Docker Desktop from the tray (or reboot Windows).
+2. Docker Desktop → Settings → Resources → Advanced → *Disk image location* → `D:\DockerData` (D: has ~410 GB free) → Apply & restart.
+3. Verify with `docker info`. Then: `docker compose up -d db` and `bash lab/scripts/build_lab_app.sh`.
+
+Work that does NOT need Docker continues (backend on SQLite tests, ML, frontend). Blocked by Docker: PostgreSQL
+runs of the test-suite, Nmap/ZAP lab scans, image-mode Trivy scans, docker-compose deployment verification.
 
 ## Stage status
 | Stage | Status | Evidence / notes |
 |---|---|---|
-| 1 Environment & structure | ✅ | Python 3.12.2 venv, Docker 28.4 + Compose 2.39, Node 20.17, Git. PostgreSQL 17 container healthy (port 5433), DBs `ivmp` + `ivmp_test` created. ADR-001..006 written. |
-| 2 Backend core (FastAPI) | 🟡 | settings, DB session, security (bcrypt/JWT/TOTP/API keys), RBAC matrix, auth dependencies, rate limiter, hash-chained audit log written. API routes + main.py pending. |
-| 3 Database | ✅ | 31 tables via Alembic migration `3c01c60bd17f` applied successfully to PostgreSQL. |
-| 4 NVD integration | 🟡 | `ivmp_ml.nvd` client/parser (API 2.0, rate-limited, 120-day windows). Bulk download 2021-01-01→2026-12-05 running (17 window files so far). Backend on-demand lookup + incremental sync written. |
-| 5 Scanner integration | 🟡 | Parsers written: Trivy, Nmap, ZAP (JSON+XML), OpenVAS, Nessus, generic CSV, CycloneDX, SPDX, auto-detection. Lab image `ivmp-lab-app:prod` (v1 outdated) built. Guarded scan scripts + allow-list done (refusal of non-lab target verified). Real scans blocked by disk. |
-| 6 Threat intelligence | 🟡 | Real downloads verified: KEV 2026.12.04 (1,814), EPSS current (418,760) + 60 monthly files 2022-01→2026-12, Exploit-DB (33,906 CVE links), CWE (956), CAPEC (559; 177 with ATT&CK mappings). Backend sync service written; DB load pending (Docker). |
-| 7 Dataset preparation | 🟡 | `ivmp_ml.features` + `ivmp_ml.dataset` (monthly snapshots, KEV-30 label, point-in-time features, weighted negative subsampling). Waiting for NVD download. |
-| 8 ML models | 🟡 | `ivmp_ml.train` written (LR/RF/XGB/LGBM, isotonic calibration, EPSS variants, SHAP, report, registry). Not yet run. |
-| 9 Risk engine | ✅ | `backend/app/risk/scoring.py`; 18 tests pass incl. synopsis worked example 95.0/19.9/70.3, both override rules, aggregation. |
-| 10 Remediation | 🟡 | Version comparison for PyPI/npm/Go/Maven/Debian/Ubuntu/RPM/Alpine: 22 tests pass. Engine pending. |
-| 11–15 | ⬜ | |
+| 1 Environment & structure | ✅ | Python 3.12 venv, Node 20.17, Git; PostgreSQL 17 container was healthy before the Docker failure. ADR-001..006. |
+| 2 Backend core (FastAPI) | ✅ | `backend/app/main.py`, 68 API paths, security headers, /metrics, bootstrap admin from env vars. 12 API integration tests pass. |
+| 3 Database | ✅ (PG) / ✅ (SQLite tests) | Alembic migration `3c01c60bd17f` (31 tables) applied to PostgreSQL earlier; test-suite runs on SQLite via dialect-aware upserts + `UTCDateTime`. Re-run on PG pending Docker. |
+| 4 NVD integration | ✅ | 19 NVD files 2021-01-01→2026-12-05 (272,503 non-rejected CVEs) downloaded; on-demand lookup + incremental sync code. |
+| 5 Scanner integration | 🟡 | Parsers for Trivy/Nmap/ZAP/OpenVAS/Nessus/CSV/CycloneDX/SPDX. **Real** Trivy 0.77.0 fixtures (fs + rootfs + CycloneDX) for lab app v1 and v2partial, used in 8 pipeline tests. Nmap/ZAP real scans ⛔ Docker. |
+| 6 Threat intelligence | ✅ | KEV (1,814), EPSS (418,760 + 60 monthly), Exploit-DB (33,906), CWE (956), CAPEC/ATT&CK (177 mappings) downloaded; KEV sync into DB tested. |
+| 7 Dataset preparation | ✅ | 237,691 snapshot rows, 475 positives (train 185 / val 107 / test 183), weighted population 5.9 M. |
+| 8 ML models | ✅ | LR/RF/XGB/LGBM trained, isotonic-calibrated; selected XGBoost `kev30-xgboost-202612050807`. Test: ROC-AUC 0.857, PR-AUC 0.0022 (ML only); deployed blend PR-AUC 0.0205, ROC 0.879, top-10 % coverage 0.689. Report `ml/reports/LATEST.md`. |
+| 9 Risk engine | ✅ | Synopsis formula, overrides, SLA; persisted per finding with all components (`app/risk/service.py`). |
+| 10 Remediation | ✅ | Version-aware engine, OSV verification (online), grouping, priority = risk reduction/effort, approval-gated script text, rescan → `verified`. |
+| 11 Auth / RBAC / audit | ✅ | JWT + refresh, TOTP MFA, lockout, rate limit, 5 roles, developer asset scoping, scoped API keys, hash-chained audit (verified in tests). |
+| 12 Dashboard (frontend) | ⬜ | Next: Vite + React + Tailwind + Recharts. |
+| 13 Testing | 🟡 | 62 automated tests pass (see below). Frontend/E2E tests pending. |
+| 14 Deployment | ⬜ | docker-compose (backend, worker, beat, redis, frontend, monitoring) – verification ⛔ Docker. |
+| 15 Documentation | ⬜ | |
+
+Phase 2 / Stretch implemented in code: Celery worker/beat (`app/workers`), notifications (in-app/email/Slack), Jira,
+Isolation Forest anomaly detection, ATT&CK mapping in finding detail, SBOM import, risk acceptance (four-eyes + expiry),
+CI gate endpoint, PDF/CSV reports, compliance mapping, what-if simulation, Prometheus metrics.
+Not yet tested live: SMTP/Slack/Jira (need owner credentials – they report "not configured" without them), Celery (needs Redis/Docker).
+
+## Key ML results (real data, test period 2025-07 → 2026-11)
+| Variant | PR-AUC | ROC-AUC | top-10 % coverage |
+|---|---|---|---|
+| EPSS raw | 0.0003 | 0.674 | 0.383 |
+| ML only (XGBoost, calibrated) | 0.0022 | 0.857 | 0.650 |
+| **Deployed blend 0.7·ML + 0.3·EPSS_cal** | **0.0205** | **0.879** | **0.689** |
+Base rate ≈ 6×10⁻⁵ per CVE-month, so PR-AUC values are small in absolute terms. EPSS coverage of the dataset is
+99.9 %; its weak result here is real (EPSS tends to rise after exploitation is observed, i.e. after KEV addition).
 
 ## Tests executed
 | Date | Command | Result |
 |---|---|---|
-| 2026-12-05 | `pytest backend/tests/unit` | 40 passed |
+| 2026-12-05 | `pytest backend/tests/unit` | 42 passed |
+| 2026-12-05 | `pytest backend/tests` (SQLite, real Trivy fixtures, real KEV, real model) | 62 passed |
 
 ## Next exact steps (resume here)
-1. Owner frees C: / moves Docker disk image to D:, restarts Docker Desktop; `docker compose up -d db`.
-2. `bash lab/scripts/run_trivy.sh ivmp-lab-app:prod lab/reports/trivy_lab_app_v1.json` (+ cyclonedx).
-3. When NVD download finishes: `python -m ivmp_ml.dataset` then `python -m ivmp_ml.train`.
-4. Write ingestion service, ML predictor, remediation engine, API routes, main.py; parser tests with real fixtures.
+1. Frontend (`frontend/`): login, overview, Fix-First, assets, finding detail (risk breakdown, SHAP, TI, ATT&CK),
+   remediation approval, scans upload/history, SLA, reports, ML page, admin (users/API keys/audit), notifications.
+2. Dockerfiles (backend, frontend/nginx), full `docker-compose.yml` (+ monitoring profile), GitHub Actions CI, gate CLI.
+3. After Docker is fixed: run suite on PostgreSQL (`IVMP_TEST_DATABASE_URL`), real Nmap/ZAP lab scans + parser tests,
+   load TI + NVD into PG, full E2E (15 steps) and fresh-environment compose test.
+4. Docs: architecture/ER/DFD diagrams, install guide, user manual, final report, demo script.

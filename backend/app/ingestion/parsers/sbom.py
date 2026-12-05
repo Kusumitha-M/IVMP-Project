@@ -26,8 +26,11 @@ def detect_spdx(doc) -> bool:
     return isinstance(doc, dict) and str(doc.get("spdxVersion", "")).startswith("SPDX")
 
 
-def _asset(res: ParseResult, name: str) -> AssetRef:
-    return res.add_asset(AssetRef(identifier=ident_image(name), name=name, asset_type="container_image"))
+def _asset(res: ParseResult, name: str, container: bool = True) -> AssetRef:
+    """Same identity convention as the Trivy parser: images -> image:<ref>, filesystems/repos -> repo:<name>."""
+    if container:
+        return res.add_asset(AssetRef(identifier=ident_image(name), name=name, asset_type="container_image"))
+    return res.add_asset(AssetRef(identifier=f"repo:{name.lower()}", name=name, asset_type="repository"))
 
 
 def parse_cyclonedx(raw: bytes) -> ParseResult:
@@ -37,7 +40,7 @@ def parse_cyclonedx(raw: bytes) -> ParseResult:
     if meta_comp.get("version") and ":" not in name and meta_comp.get("type") == "container":
         name = f"{name}:{meta_comp['version']}"
     res = ParseResult(scanner="sbom", sbom_format="cyclonedx", sbom_spec_version=doc.get("specVersion"))
-    asset = _asset(res, name)
+    asset = _asset(res, name, container=meta_comp.get("type") == "container")
 
     def walk(components):
         for c in components or []:

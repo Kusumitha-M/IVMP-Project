@@ -160,6 +160,15 @@ def test_sbom_import_stores_components(db, tenant):
     assert {"flask", "urllib3"} <= {n.lower() for n in names}
 
 
+def test_sbom_attaches_to_same_asset_as_trivy_fs_scan(db, tenant):
+    from app.models import Asset, SbomDocument
+    ingest(db, tenant, "trivy_fs_lab-app_v1.json")
+    ingest(db, tenant, "cyclonedx_lab-app_v1.json")
+    assets = db.execute(select(Asset)).scalars().all()
+    assert [a.identifier for a in assets] == ["repo:lab-app"]
+    assert db.execute(select(SbomDocument)).scalar_one().asset_id == assets[0].id
+
+
 def test_bad_upload_rejected(db, tenant):
     from app.ingestion.service import IngestionError, store_upload
     with pytest.raises(IngestionError):

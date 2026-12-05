@@ -1,0 +1,17 @@
+import { useCallback, useEffect, useState } from "react";
+import { api } from "./api";
+
+// Load data from the API; returns { data, error, loading, reload }.
+export function useApi(path, deps = []) {
+  const [state, setState] = useState({ data: null, error: null, loading: true });
+  const load = useCallback(() => {
+    if (!path) return;
+    setState((s) => ({ ...s, loading: true, error: null }));
+    api(path)
+      .then((data) => setState({ data, error: null, loading: false }))
+      .catch((error) => setState({ data: null, error, loading: false }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, ...deps]);
+  useEffect(() => { load(); }, [load]);
+  return { ...state, reload: load };
+}

@@ -1,0 +1,64 @@
+[
+ {
+  "step": 12,
+  "name": "Manual fix applied in isolated lab (outside IVMP)",
+  "ok": true,
+  "detail": {
+   "rescan_files": [
+    "trivy_fs_lab-app_v3.json",
+    "trivy_rootfs_lab-app_v3.json"
+   ]
+  }
+ },
+ {
+  "step": 13,
+  "name": "Rescan verifies fixes",
+  "ok": true,
+  "detail": {
+   "scans": [
+    4,
+    5
+   ],
+   "verified_fixed": 44,
+   "new": 0,
+   "remediations_verified": 7
+  }
+ },
+ {
+  "step": 14,
+  "name": "Dashboard updates",
+  "ok": true,
+  "detail": {
+   "open_before": 44,
+   "open_after": 0,
+   "org_risk_before": 100.0,
+   "org_risk_after": 0.0,
+   "bands_before": {
+    "Critical": 2,
+    "High": 0,
+    "Medium": 42,
+    "Low": 0
+   },
+   "bands_after": {
+    "Critical": 0,
+    "High": 0,
+    "Medium": 0,
+    "Low": 0
+   }
+  }
+ },
+ {
+  "step": 15,
+  "name": "Reports generated + audit chain intact",
+  "ok": true,
+  "detail": {
+   "pdf_bytes": 3277,
+   "csv_rows": 44,
+   "audit": {
+    "valid": true,
+    "checked": 26,
+    "broken_at_id": null
+   }
+  }
+ }
+]

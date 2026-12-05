@@ -1,0 +1,32 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a24575-90ae-70e4-8b39-2a1f3ca98636",
+  "CreatedAt": "2026-12-05T14:37:42.3820586+05:30",
+  "ArtifactName": "lab-app",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "Java",
+      "Class": "lang-pkgs",
+      "Type": "jar",
+      "Packages": [
+        {
+          "Name": "org.apache.logging.log4j:log4j-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.logging.log4j/log4j-core@2.25.4",
+            "UID": "4d4dfcde5430d8e"
+          },
+          "Version": "2.25.4",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "FilePath": "app/lib/log4j-core-2.25.4.jar",
+          "AnalyzedBy": "jar"
+        }
+      ]
+    }
+  ]
+}
