@@ -83,3 +83,6 @@
 | raw/nvd/nvd_2025-03-28_2025-07-25.jsonl.gz | https://services.nvd.nist.gov/rest/json/cves/2.0 | 2026-12-05T07:44:04+00:00 | 15897 | 61284062b74dc41f | published window |
 | raw/nvd/nvd_2025-07-25_2025-11-21.jsonl.gz | https://services.nvd.nist.gov/rest/json/cves/2.0 | 2026-12-05T07:45:15+00:00 | 15910 | 369d41c69d1fd1c0 | published window |
 | raw/nvd/nvd_2025-11-21_2026-03-20.jsonl.gz | https://services.nvd.nist.gov/rest/json/cves/2.0 | 2026-12-05T07:46:47+00:00 | 19888 | afd29d9603e15a03 | published window |
+| raw/nvd/nvd_2026-03-20_2026-07-17.jsonl.gz | https://services.nvd.nist.gov/rest/json/cves/2.0 | 2026-12-05T07:52:30+00:00 | 27947 | db891e3d1348e10e | published window |
+| raw/nvd/nvd_2026-07-17_2026-11-13.jsonl.gz | https://services.nvd.nist.gov/rest/json/cves/2.0 | 2026-12-05T07:57:02+00:00 | 58129 | c1d368ce58deaf36 | published window |
+| raw/nvd/nvd_2026-11-13_2026-12-05.jsonl.gz | https://services.nvd.nist.gov/rest/json/cves/2.0 | 2026-12-05T07:58:04+00:00 | 13806 | 52c81a21bfe69c79 | published window |

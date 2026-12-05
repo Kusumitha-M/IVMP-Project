@@ -646,5 +646,29 @@
   "rows": 19888,
   "sha256": "afd29d9603e15a0337f8a3d022a6bb099b9260bac02c9da4d668a2976bf582a3",
   "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2026-03-20_2026-07-17.jsonl.gz": {
+  "bytes": 15423045,
+  "downloaded_utc": "2026-12-05T07:52:30+00:00",
+  "note": "published window",
+  "rows": 27947,
+  "sha256": "db891e3d1348e10eb78d1a92a9c94fbd2995d4465a585bbd9193e75fd183f507",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2026-07-17_2026-11-13.jsonl.gz": {
+  "bytes": 22138019,
+  "downloaded_utc": "2026-12-05T07:57:02+00:00",
+  "note": "published window",
+  "rows": 58129,
+  "sha256": "c1d368ce58deaf361ecb0d9d19e803b3423bb4a02fcd69cc9921c2934c96f8ab",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2026-11-13_2026-12-05.jsonl.gz": {
+  "bytes": 5328161,
+  "downloaded_utc": "2026-12-05T07:58:04+00:00",
+  "note": "published window",
+  "rows": 13806,
+  "sha256": "52c81a21bfe69c79b78ae08ac656ccd254400f3369705145fffce9ab859b1642",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
  }
 }

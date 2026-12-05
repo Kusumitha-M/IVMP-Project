@@ -1,0 +1,11 @@
+{
+ "models": [
+  {
+   "version": "kev30-xgboost-202612050807",
+   "algorithm": "xgboost",
+   "path": "kev30-xgboost-202612050807",
+   "test_pr_auc": 0.0022489967899736374
+  }
+ ],
+ "active": "kev30-xgboost-202612050807"
+}

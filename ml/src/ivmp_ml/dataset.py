@@ -102,7 +102,7 @@ def build(neg_rate: float = 0.04, seed: int = 7) -> Path:
     static = features.static_features(cves)
     static.index = cves["cve_id"].values
     vendor_keys = pd.Series(features.cve_vendor_keys(cves).values, index=cves["cve_id"].values)
-    published = pd.Series(cves["published"].values, index=cves["cve_id"].values)
+    published = cves.set_index("cve_id")["published"].rename_axis(None)
     in_kev_date = kev_added.reindex(published.index)
 
     files = epss_files()

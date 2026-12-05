@@ -57,7 +57,9 @@ PR_ORD = {"N": 0, "L": 1, "H": 2}
 
 
 def vendor_key(name: str | None) -> str:
-    return re.sub(r"[^a-z0-9]", "", (name or "").lower()) or "unknown"
+    if not isinstance(name, str):
+        return "unknown"
+    return re.sub(r"[^a-z0-9]", "", name.lower()) or "unknown"
 
 
 def _first(v):
@@ -66,40 +68,49 @@ def _first(v):
     return None
 
 
+def _eq(series: pd.Series, value: str) -> pd.Series:
+    """NA-safe equality returning int8 (works with numpy, object and Arrow-backed string dtypes)."""
+    return series.astype(object).eq(value).fillna(False).astype("int8")
+
+
+def _ord(series: pd.Series, mapping: dict) -> pd.Series:
+    return series.astype(object).map(mapping).astype("float32")
+
+
 def static_features(cves: pd.DataFrame) -> pd.DataFrame:
     """Features that depend only on the CVE record (computed once per CVE)."""
     out = pd.DataFrame(index=cves.index)
     score = pd.to_numeric(cves.get("cvss_score"), errors="coerce")
-    version = cves.get("cvss_version").astype("string").fillna("")
+    version = cves.get("cvss_version").astype(object).fillna("").astype(str)
     out["cvss_score"] = score
     out["has_cvss"] = score.notna().astype("int8")
     out["cvss_v2_only"] = version.str.startswith("2").astype("int8")
     out["cvss_v4"] = version.str.startswith("4").astype("int8")
-    av = cves.get("av").astype("string")
+    av = cves.get("av")
     for v in ("N", "A", "L", "P"):
-        out[f"av_{v}"] = (av == v).astype("int8")
-    out["ac_low"] = (cves.get("ac").astype("string") == "L").astype("int8")
-    out["pr_level"] = cves.get("pr").map(PR_ORD).astype("float32")
-    out["ui_required"] = (cves.get("ui").astype("string") == "R").astype("int8")
-    out["scope_changed"] = (cves.get("scope").astype("string") == "C").astype("int8")
+        out[f"av_{v}"] = _eq(av, v)
+    out["ac_low"] = _eq(cves.get("ac"), "L")
+    out["pr_level"] = _ord(cves.get("pr"), PR_ORD)
+    out["ui_required"] = _eq(cves.get("ui"), "R")
+    out["scope_changed"] = _eq(cves.get("scope"), "C")
     for k in ("c", "i", "a"):
-        out[f"impact_{k}"] = cves.get(k).map(ORD).astype("float32")
+        out[f"impact_{k}"] = _ord(cves.get(k), ORD)
     cwes = cves.get("cwe_ids").apply(lambda x: list(x) if isinstance(x, (list, tuple, np.ndarray)) else [])
     cwe_sets = cwes.apply(set)
     for cwe in TOP_CWES:
         out[cwe.lower().replace("-", "_")] = cwe_sets.apply(lambda s, c=cwe: c in s).astype("int8")
     out["cwe_other"] = cwe_sets.apply(lambda s: bool(s) and not (s & set(TOP_CWES))).astype("int8")
     out["cwe_missing"] = cwe_sets.apply(lambda s: not s).astype("int8")
-    desc = cves.get("description").fillna("").astype(str)
+    desc = cves.get("description").astype(object).fillna("").astype(str)
     for k, rx in _TEXT_RE.items():
-        out[k] = desc.str.contains(rx).astype("int8")
+        out[k] = desc.str.contains(rx).fillna(False).astype("int8")
     out["desc_len_log"] = np.log1p(desc.str.len()).astype("float32")
     vendors = cves.get("cpe_vendors").apply(lambda x: list(x) if isinstance(x, (list, tuple, np.ndarray)) else [])
     products = cves.get("cpe_products").apply(lambda x: list(x) if isinstance(x, (list, tuple, np.ndarray)) else [])
     blob = (vendors.apply(" ".join) + " " + products.apply(" ".join) + " " + desc.str.lower().str[:300])
     for cat, words in CATEGORY_KEYWORDS.items():
         rx = re.compile("|".join(re.escape(w) for w in words), re.I)
-        out[cat] = blob.str.contains(rx).astype("int8")
+        out[cat] = blob.str.contains(rx).fillna(False).astype("int8")
     out["n_products"] = products.apply(lambda p: len(set(p))).astype("float32")
     out["cpe_missing"] = products.apply(lambda p: len(p) == 0).astype("int8")
     return out
