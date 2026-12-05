@@ -1,0 +1,650 @@
+{
+ "raw/epss/epss_2022-01-01.csv.gz": {
+  "bytes": 396795,
+  "downloaded_utc": "2026-12-05T07:31:32+00:00",
+  "note": "",
+  "rows": 79548,
+  "sha256": "1d8068c5009080e0bb02089e2b875676f3bb882622bd86913123bf92339b4b06",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-02-01.csv.gz": {
+  "bytes": 365122,
+  "downloaded_utc": "2026-12-05T07:31:35+00:00",
+  "note": "",
+  "rows": 80800,
+  "sha256": "7cbfe92bfe17db28d470c6038abd333f0d3fa794e0f1b9aec6e4c04d0b488610",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-03-01.csv.gz": {
+  "bytes": 720319,
+  "downloaded_utc": "2026-12-05T07:31:38+00:00",
+  "note": "v2022.01.01",
+  "rows": 170903,
+  "sha256": "97cdc0a3df73d7b171d5af079d1bff3fba5be334c56475369b79af76af8b4322",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-04-01.csv.gz": {
+  "bytes": 703381,
+  "downloaded_utc": "2026-12-05T07:31:41+00:00",
+  "note": "v2022.01.01",
+  "rows": 172988,
+  "sha256": "dfe4521b1a9855f2d2e8278ba0869884e280a51e0bd7af5fa3048ee7bf508b4d",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-05-01.csv.gz": {
+  "bytes": 710592,
+  "downloaded_utc": "2026-12-05T07:31:43+00:00",
+  "note": "v2022.01.01",
+  "rows": 175004,
+  "sha256": "cd749830245fef3c33358c72b0febbebdf428cc0fb8c11f2d8807fc8038b775b",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-06-01.csv.gz": {
+  "bytes": 719863,
+  "downloaded_utc": "2026-12-05T07:31:46+00:00",
+  "note": "v2022.01.01",
+  "rows": 177195,
+  "sha256": "f150801efc16af86feaae50a96781039404ae94a31ea8b106e66786641846899",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-07-01.csv.gz": {
+  "bytes": 725620,
+  "downloaded_utc": "2026-12-05T07:31:49+00:00",
+  "note": "v2022.01.01",
+  "rows": 179330,
+  "sha256": "4ea115aba204d4849da779eaace55d1a2e8b2b033dc36fefcf79a6e428545e7c",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-08-01.csv.gz": {
+  "bytes": 731219,
+  "downloaded_utc": "2026-12-05T07:31:52+00:00",
+  "note": "v2022.01.01",
+  "rows": 181306,
+  "sha256": "5bf57e0c9bcaa2c874b74e6e0925b59d731d1aeecac6fca39819b36f6d7d0515",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-09-01.csv.gz": {
+  "bytes": 739738,
+  "downloaded_utc": "2026-12-05T07:31:55+00:00",
+  "note": "v2022.01.01",
+  "rows": 183619,
+  "sha256": "63cff060ad5dbd3173a7715909ce0145e05923073aa284b175ee7e0bbf13f134",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-10-01.csv.gz": {
+  "bytes": 745502,
+  "downloaded_utc": "2026-12-05T07:31:57+00:00",
+  "note": "v2022.01.01",
+  "rows": 185765,
+  "sha256": "62141f004b1c696238e5385e378b4c78e90709328bc01a433298c5575c8ceb86",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-11-01.csv.gz": {
+  "bytes": 755213,
+  "downloaded_utc": "2026-12-05T07:32:00+00:00",
+  "note": "v2022.01.01",
+  "rows": 187649,
+  "sha256": "f640c33bda3022c34b13205308cf0cc4dbda6751e40a6a72d28e7560bf83e169",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2022-12-01.csv.gz": {
+  "bytes": 761173,
+  "downloaded_utc": "2026-12-05T07:32:03+00:00",
+  "note": "v2022.01.01",
+  "rows": 189643,
+  "sha256": "4ede8cf0b188a4e1752e89ab69458434fa239f9b381c793462658ac82617bc7a",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-01-01.csv.gz": {
+  "bytes": 770241,
+  "downloaded_utc": "2026-12-05T07:32:06+00:00",
+  "note": "v2022.01.01",
+  "rows": 192048,
+  "sha256": "1080c38b5ad29f7295b4f834903bd3c8122e5b3afefbae8217e4f42dc2555ae3",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-02-01.csv.gz": {
+  "bytes": 779727,
+  "downloaded_utc": "2026-12-05T07:32:08+00:00",
+  "note": "v2022.01.01",
+  "rows": 194450,
+  "sha256": "7ef7856e41a778003176fe83fe34fce0807c37b111403fce42bc809fb5e4568b",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-03-01.csv.gz": {
+  "bytes": 783634,
+  "downloaded_utc": "2026-12-05T07:32:11+00:00",
+  "note": "v2022.01.01",
+  "rows": 196574,
+  "sha256": "b66ccfadcfc7338682d3c8f209df0006cc19185c89f7965730c822a40437ab22",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-04-01.csv.gz": {
+  "bytes": 1272208,
+  "downloaded_utc": "2026-12-05T07:32:14+00:00",
+  "note": "v2023.03.01",
+  "rows": 199117,
+  "sha256": "fb3274fbd2076ff88b8c8a8e2cc524861c4fa9a531b75a3f3e0e2ea92f5ef9b9",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-05-01.csv.gz": {
+  "bytes": 1285555,
+  "downloaded_utc": "2026-12-05T07:32:17+00:00",
+  "note": "v2023.03.01",
+  "rows": 201415,
+  "sha256": "77ec872d64131f2d8d648102b6178488b04ed57255913919d034a67b6f9903ee",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-06-01.csv.gz": {
+  "bytes": 1299960,
+  "downloaded_utc": "2026-12-05T07:32:20+00:00",
+  "note": "v2023.03.01",
+  "rows": 203872,
+  "sha256": "9affab1a1d4a2a5c81739a5e8c127a881b2926fda21715c39652cbda9ae684e7",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-07-01.csv.gz": {
+  "bytes": 1314516,
+  "downloaded_utc": "2026-12-05T07:32:23+00:00",
+  "note": "v2023.03.01",
+  "rows": 206286,
+  "sha256": "d5d6a30ba83e61e1dee29d9e9af0c2109a01aadf96d0063c1473abbba59e8612",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-08-01.csv.gz": {
+  "bytes": 1326286,
+  "downloaded_utc": "2026-12-05T07:32:26+00:00",
+  "note": "v2023.03.01",
+  "rows": 208571,
+  "sha256": "fad9c0c3f350793e61d93f54cbfa14ded334b363a81020762ba0faff099ee3a0",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-09-01.csv.gz": {
+  "bytes": 1340889,
+  "downloaded_utc": "2026-12-05T07:32:28+00:00",
+  "note": "v2023.03.01",
+  "rows": 211071,
+  "sha256": "caf940449596bf77b30414ab87f39920a2c22950b6edd84ce6144b505c97330b",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-10-01.csv.gz": {
+  "bytes": 1356343,
+  "downloaded_utc": "2026-12-05T07:32:30+00:00",
+  "note": "v2023.03.01",
+  "rows": 213894,
+  "sha256": "8cad499a66bb048338433f518f98bdda32ca18a111dadea34c7d640070d3f0e0",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-11-01.csv.gz": {
+  "bytes": 1371264,
+  "downloaded_utc": "2026-12-05T07:32:33+00:00",
+  "note": "v2023.03.01",
+  "rows": 216635,
+  "sha256": "58b4363332c9057571c8883aa19cb9192fc453a5c24eddd026a6b55192d69ad4",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2023-12-01.csv.gz": {
+  "bytes": 1381846,
+  "downloaded_utc": "2026-12-05T07:32:36+00:00",
+  "note": "v2023.03.01",
+  "rows": 218221,
+  "sha256": "107ef555aa97cb35a6c2af3355ac3dde2286b703295c477fefb2a09d392e995a",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-01-01.csv.gz": {
+  "bytes": 1397032,
+  "downloaded_utc": "2026-12-05T07:32:39+00:00",
+  "note": "v2023.03.01",
+  "rows": 220901,
+  "sha256": "0953a1e6f96a5b1085fe867112735f1b2f8f113c611d568c51985cbe339fbc8e",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-02-01.csv.gz": {
+  "bytes": 1412893,
+  "downloaded_utc": "2026-12-05T07:32:42+00:00",
+  "note": "v2023.03.01",
+  "rows": 223312,
+  "sha256": "1379f522b82fbe92373ee3d5ec74e093fa8a6bdea354c8150f1d6fa375e4da9c",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-03-01.csv.gz": {
+  "bytes": 1497769,
+  "downloaded_utc": "2026-12-05T07:32:46+00:00",
+  "note": "v2023.03.01",
+  "rows": 237387,
+  "sha256": "7775c3d2fb76b5e6ebbcfed8b6ff62fc0637b427281e064cab0bebfa96df9ee7",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-04-01.csv.gz": {
+  "bytes": 1516954,
+  "downloaded_utc": "2026-12-05T07:32:49+00:00",
+  "note": "v2023.03.01",
+  "rows": 240713,
+  "sha256": "c5437dbc2337ea973253ee65bd02a10da380fcc7be8701ead095643a5fa26f07",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-05-01.csv.gz": {
+  "bytes": 1536900,
+  "downloaded_utc": "2026-12-05T07:32:52+00:00",
+  "note": "v2023.03.01",
+  "rows": 244501,
+  "sha256": "ad29fe4acda01c0d6bb867825cff2a5a029f076524de23dd18ff79d36a662f37",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-06-01.csv.gz": {
+  "bytes": 1560660,
+  "downloaded_utc": "2026-12-05T07:32:56+00:00",
+  "note": "v2023.03.01",
+  "rows": 249016,
+  "sha256": "29afb6383102d3fd2151c178d23c95b49a23f8ca4044ab7e9226c51f32ec76b8",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-07-01.csv.gz": {
+  "bytes": 1544747,
+  "downloaded_utc": "2026-12-05T07:33:00+00:00",
+  "note": "v2023.03.01",
+  "rows": 252054,
+  "sha256": "ecce8ef82f56344c69e049784b2816557cfd8ff33f99be5fd6481d391435cdda",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-08-01.csv.gz": {
+  "bytes": 1568199,
+  "downloaded_utc": "2026-12-05T07:33:04+00:00",
+  "note": "v2023.03.01",
+  "rows": 255222,
+  "sha256": "adaf77f992aa3df0828e3c4aa143bd787b30e64df1f51017463e070a0b91c56a",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-09-01.csv.gz": {
+  "bytes": 1563929,
+  "downloaded_utc": "2026-12-05T07:33:07+00:00",
+  "note": "v2023.03.01",
+  "rows": 258100,
+  "sha256": "a77d40c3427248a949547874fa031ebca0bfc6e80ae032cef0dacfcaa37334f3",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-10-01.csv.gz": {
+  "bytes": 1575345,
+  "downloaded_utc": "2026-12-05T07:33:10+00:00",
+  "note": "v2023.03.01",
+  "rows": 260671,
+  "sha256": "f4ffadaf781caad7dcf6c9b73014e3a1e9397651a7dea88ee18c67f93b748fbc",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-11-01.csv.gz": {
+  "bytes": 1592063,
+  "downloaded_utc": "2026-12-05T07:33:13+00:00",
+  "note": "v2023.03.01",
+  "rows": 264267,
+  "sha256": "92f31633d5ab68c7298ff88f714fde9c4577e42ae3ae18e99da0dc8870740c04",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2024-11-30.csv.gz": {
+  "bytes": 1610098,
+  "downloaded_utc": "2026-12-05T07:36:03+00:00",
+  "note": "v2023.03.01",
+  "rows": 268295,
+  "sha256": "05cc34c50b499345047c86594f56fde0450fa3b66ffc90c995be51f418fadfd0",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-01-01.csv.gz": {
+  "bytes": 1640466,
+  "downloaded_utc": "2026-12-05T07:36:05+00:00",
+  "note": "v2023.03.01",
+  "rows": 271765,
+  "sha256": "5a9bb9a956376c9520f6cb63fb27b883726412266e410b7ed567741392f996dc",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-02-01.csv.gz": {
+  "bytes": 1659696,
+  "downloaded_utc": "2026-12-05T07:36:10+00:00",
+  "note": "v2023.03.01",
+  "rows": 276077,
+  "sha256": "f5e26288b9f8cc05c6a2a9869e8f17ce936104dd99a985a9859ea9a1a04fd8ce",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-03-01.csv.gz": {
+  "bytes": 1679076,
+  "downloaded_utc": "2026-12-05T07:36:13+00:00",
+  "note": "v2023.03.01",
+  "rows": 280320,
+  "sha256": "5bb841e1c5bae2205aa94e31e1a9892c5fcb262877448c1cafad53526fb37bd3",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-04-01.csv.gz": {
+  "bytes": 1825748,
+  "downloaded_utc": "2026-12-05T07:36:16+00:00",
+  "note": "v2025.03.14",
+  "rows": 272867,
+  "sha256": "87d6744e6bc7b5e3b05095d60d69e3f01a475dcf7cd1f02bdc1f1562535a9530",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-05-01.csv.gz": {
+  "bytes": 1851185,
+  "downloaded_utc": "2026-12-05T07:36:20+00:00",
+  "note": "v2025.03.14",
+  "rows": 276824,
+  "sha256": "bc55b5f3f066e5b1a83538e748390b317e001eea2cede5e1aad8f96710b77c3e",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-06-01.csv.gz": {
+  "bytes": 1874754,
+  "downloaded_utc": "2026-12-05T07:36:23+00:00",
+  "note": "v2025.03.14",
+  "rows": 280762,
+  "sha256": "72f56f8b47737e0a57ae5416b4065eb78c58090bdcb494042b25f3351738a4e3",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-07-01.csv.gz": {
+  "bytes": 1899113,
+  "downloaded_utc": "2026-12-05T07:36:26+00:00",
+  "note": "v2025.03.14",
+  "rows": 284454,
+  "sha256": "fc9ffea6438f0ab87a337b45884330c899ac36313cd80c44a8632876d93966a9",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-08-01.csv.gz": {
+  "bytes": 1921796,
+  "downloaded_utc": "2026-12-05T07:36:29+00:00",
+  "note": "v2025.03.14",
+  "rows": 288224,
+  "sha256": "8631f94569e7bad03e6bd1da7d393a7a030b0b2c39dcdcfadd85a051dc751eb0",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-09-01.csv.gz": {
+  "bytes": 1947223,
+  "downloaded_utc": "2026-12-05T07:36:32+00:00",
+  "note": "v2025.03.14",
+  "rows": 291870,
+  "sha256": "3f2cae4fdd8f7609dc4795fa0fdbc31ab915ffad7329cce4127b534068153b38",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-10-01.csv.gz": {
+  "bytes": 1977008,
+  "downloaded_utc": "2026-12-05T07:36:38+00:00",
+  "note": "v2025.03.14",
+  "rows": 296333,
+  "sha256": "d8a34baffdb8dedfe6c3ce06bb6763cbbb200d20afda7d1bb6259c3a426fe12b",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-11-01.csv.gz": {
+  "bytes": 2001479,
+  "downloaded_utc": "2026-12-05T07:36:41+00:00",
+  "note": "v2025.03.14",
+  "rows": 300456,
+  "sha256": "524ebbe3773f97480c97edcc479cb8d60562014dfa86739f00c5d9f6b31a9563",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2025-12-01.csv.gz": {
+  "bytes": 2023296,
+  "downloaded_utc": "2026-12-05T07:36:44+00:00",
+  "note": "v2025.03.14",
+  "rows": 303485,
+  "sha256": "186a873eb896a48c47c6a6c663b2d75867f461b87939efb3009d610c4dc2888a",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-01-01.csv.gz": {
+  "bytes": 2055383,
+  "downloaded_utc": "2026-12-05T07:36:47+00:00",
+  "note": "v2025.03.14",
+  "rows": 308934,
+  "sha256": "24c0b7ed6ce5a385b16899e5496c15820fcf8df1e307b194b8c64c7c0549e354",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-02-01.csv.gz": {
+  "bytes": 2085994,
+  "downloaded_utc": "2026-12-05T07:36:50+00:00",
+  "note": "v2025.03.14",
+  "rows": 313234,
+  "sha256": "e4387473a8b92b0c85aff8837c4669d41ce8801c1019dee2dd54fb43b54b8c96",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-03-01.csv.gz": {
+  "bytes": 2119564,
+  "downloaded_utc": "2026-12-05T07:36:53+00:00",
+  "note": "v2025.03.14",
+  "rows": 317858,
+  "sha256": "a09cf639aac8aec106e5999bce4e28d1a9cd82e0134d01528dffced6f1b82b69",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-04-01.csv.gz": {
+  "bytes": 2161319,
+  "downloaded_utc": "2026-12-05T07:36:56+00:00",
+  "note": "v2025.03.14",
+  "rows": 324173,
+  "sha256": "1ebc89bb171e7ca54b217c5e561ffa931d15e6187be5dd204f5fec031a3ad6d8",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-05-01.csv.gz": {
+  "bytes": 2200348,
+  "downloaded_utc": "2026-12-05T07:36:59+00:00",
+  "note": "v2025.03.14",
+  "rows": 329934,
+  "sha256": "cffa98fe30b3aad3aa8c5e1dc0f592fa8bb072bbadbf2b9e5ebf8ebf100d12af",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-06-01.csv.gz": {
+  "bytes": 2247901,
+  "downloaded_utc": "2026-12-05T07:37:02+00:00",
+  "note": "v2025.03.14",
+  "rows": 336946,
+  "sha256": "02faddfe00053bba47b50c6e7c4045dc66e6b998566716e21ede85e4b8cf01ba",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-07-01.csv.gz": {
+  "bytes": 2442935,
+  "downloaded_utc": "2026-12-05T07:37:05+00:00",
+  "note": "v2026.06.15",
+  "rows": 344852,
+  "sha256": "3aee5c0acb2c456a14b45618d239c69d644afc73c08f61e9e8de5641153d5b36",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-08-01.csv.gz": {
+  "bytes": 2507180,
+  "downloaded_utc": "2026-12-05T07:37:08+00:00",
+  "note": "v2026.06.15",
+  "rows": 354592,
+  "sha256": "eda73271023428e8bec132906050ed0dc53f8e052affe7121cc20372b20081b6",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-09-01.csv.gz": {
+  "bytes": 2588389,
+  "downloaded_utc": "2026-12-05T07:37:12+00:00",
+  "note": "v2026.06.15",
+  "rows": 366848,
+  "sha256": "83638fae7e1f13c1167c83ee7e878a301689fbfce8a7a0621e2d5ea60ee2c366",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-10-01.csv.gz": {
+  "bytes": 2681877,
+  "downloaded_utc": "2026-12-05T07:37:15+00:00",
+  "note": "v2026.06.15",
+  "rows": 381682,
+  "sha256": "3feb16d42f0ec9a22f2951a63fc58a10e588fedd9e579c584c5014743a24451e",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-11-01.csv.gz": {
+  "bytes": 2797262,
+  "downloaded_utc": "2026-12-05T07:37:18+00:00",
+  "note": "v2026.06.15",
+  "rows": 398784,
+  "sha256": "3b55e2c91409b126634d7e77ce0adc51d1af7f028edd38b1f0403acb54216687",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_2026-12-01.csv.gz": {
+  "bytes": 2914941,
+  "downloaded_utc": "2026-12-05T07:37:22+00:00",
+  "note": "v2026.06.15",
+  "rows": 416103,
+  "sha256": "e0fe81d3c0d3f94a4ab181170b7405a9c85a5446a81dd1f78dcebef63fbaff0a",
+  "source": "FIRST EPSS"
+ },
+ "raw/epss/epss_current_2026-12-04.csv.gz": {
+  "bytes": 2934227,
+  "downloaded_utc": "2026-12-05T07:30:40+00:00",
+  "note": "v2026.06.15",
+  "rows": 418760,
+  "sha256": "6655a7c554447534b13189bd7097e76146e6a598a6e7396fe47a3ebe5b4421a8",
+  "source": "FIRST EPSS"
+ },
+ "raw/exploitdb/files_exploits.csv": {
+  "bytes": 10680630,
+  "downloaded_utc": "2026-12-05T07:30:56+00:00",
+  "note": "",
+  "rows": 33906,
+  "sha256": "b34a8f3b968cb85814311cd0b31a34b0e19f3dc962604e0e9025a6eef1ac37a1",
+  "source": "https://gitlab.com/exploit-database/exploitdb/-/raw/main/files_exploits.csv"
+ },
+ "raw/kev/kev_2026.12.04.json": {
+  "bytes": 1915270,
+  "downloaded_utc": "2026-12-05T07:30:36+00:00",
+  "note": "catalog 2026.12.04",
+  "rows": 1814,
+  "sha256": "ae395f250f83324e35fc64c4622d654a16646d6e0de9db652c7c74efc796d7e6",
+  "source": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+ },
+ "raw/mitre/capec_1000.csv.zip": {
+  "bytes": 379121,
+  "downloaded_utc": "2026-12-05T07:31:03+00:00",
+  "note": "",
+  "rows": 559,
+  "sha256": "90cd6d16bf51e705715b0a27f6dd4fe840ca36e08012331f9e770111cfe1a2ae",
+  "source": "https://capec.mitre.org/data/csv/1000.csv.zip"
+ },
+ "raw/mitre/cwe_1000.csv.zip": {
+  "bytes": 644612,
+  "downloaded_utc": "2026-12-05T07:30:59+00:00",
+  "note": "",
+  "rows": 956,
+  "sha256": "b3b8fc1bb6e2398ce4f1a7b0f5f74949f6cd568a26190d203e1103c3aafa6ff5",
+  "source": "https://cwe.mitre.org/data/csv/1000.csv.zip"
+ },
+ "raw/nvd/nvd_2021-01-01_2021-04-30.jsonl.gz": {
+  "bytes": 4700521,
+  "downloaded_utc": "2026-12-05T07:32:00+00:00",
+  "note": "published window",
+  "rows": 6909,
+  "sha256": "dae2988af25e238f5eddb7eb738137df38a36c58d1d28c99fb8f36e29baefce0",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2021-04-30_2021-08-27.jsonl.gz": {
+  "bytes": 4472693,
+  "downloaded_utc": "2026-12-05T07:32:36+00:00",
+  "note": "published window",
+  "rows": 7156,
+  "sha256": "d95fbd0cc6e46602a429fc5e7a29faa55c870ef6a4286b1975a33eadda38e37e",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2021-08-27_2021-12-24.jsonl.gz": {
+  "bytes": 4141677,
+  "downloaded_utc": "2026-12-05T07:33:14+00:00",
+  "note": "published window",
+  "rows": 7438,
+  "sha256": "b3315fba487fa97beda413bbdb7178b62d3c2de17b588ea0313a9f2c97a562d5",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2021-12-24_2022-04-22.jsonl.gz": {
+  "bytes": 4893176,
+  "downloaded_utc": "2026-12-05T07:34:14+00:00",
+  "note": "published window",
+  "rows": 8485,
+  "sha256": "f32480c9dc085d1c4c8e21dd5ecccbd4da2dd58f44adb08f22d1269eccf4028e",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2022-04-22_2022-08-19.jsonl.gz": {
+  "bytes": 4195153,
+  "downloaded_utc": "2026-12-05T07:34:58+00:00",
+  "note": "published window",
+  "rows": 8319,
+  "sha256": "615a08e1db14ddc00c2f99fd766e839a0fee8e30932eea2f6770443585922c50",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2022-08-19_2022-12-16.jsonl.gz": {
+  "bytes": 4846181,
+  "downloaded_utc": "2026-12-05T07:35:44+00:00",
+  "note": "published window",
+  "rows": 8599,
+  "sha256": "a575c5462e7ac7ae7f652d686bf628f7130826d0c4ad68f293b046a66402faa2",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2022-12-16_2023-04-14.jsonl.gz": {
+  "bytes": 4887255,
+  "downloaded_utc": "2026-12-05T07:36:37+00:00",
+  "note": "published window",
+  "rows": 10424,
+  "sha256": "9c73eb2c4c58905269748fab1c662f901cafe2b977687fda3c86de9d53524e13",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2023-04-14_2023-08-11.jsonl.gz": {
+  "bytes": 5699040,
+  "downloaded_utc": "2026-12-05T07:37:23+00:00",
+  "note": "published window",
+  "rows": 9737,
+  "sha256": "f21f2705d379bc1d9b9f6ae3997dfb031c346b9a2eeed64106d92753b87aefc8",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2023-08-11_2023-12-08.jsonl.gz": {
+  "bytes": 6407049,
+  "downloaded_utc": "2026-12-05T07:38:16+00:00",
+  "note": "published window",
+  "rows": 10219,
+  "sha256": "038c9435caa5a4f6ca45a78ac669f2348f5267bee9b405599f6c6fd6fc7ea437",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2023-12-08_2024-04-05.jsonl.gz": {
+  "bytes": 6776855,
+  "downloaded_utc": "2026-12-05T07:39:10+00:00",
+  "note": "published window",
+  "rows": 11607,
+  "sha256": "24717e3bdbd4a5bdf3bd531005fe6762c635188b61818f61c4d281fe285ceb15",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2024-04-05_2024-08-02.jsonl.gz": {
+  "bytes": 8352832,
+  "downloaded_utc": "2026-12-05T07:40:26+00:00",
+  "note": "published window",
+  "rows": 14657,
+  "sha256": "577e9d28a916b9624be928336654e5af19e1c5bc916537086b1f654ebbd10f8e",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2024-08-02_2024-11-29.jsonl.gz": {
+  "bytes": 8182587,
+  "downloaded_utc": "2026-12-05T07:41:38+00:00",
+  "note": "published window",
+  "rows": 12930,
+  "sha256": "d0807d3c5888360dd766838fc7be0e08ce2301122bb241e18982101a96ea9bd8",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2024-11-29_2025-03-28.jsonl.gz": {
+  "bytes": 7988971,
+  "downloaded_utc": "2026-12-05T07:42:50+00:00",
+  "note": "published window",
+  "rows": 15377,
+  "sha256": "1e6ec9c0f2e612c31975c5ee8162b7812f6e9324137a911a4e34e4f45c2701a2",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2025-03-28_2025-07-25.jsonl.gz": {
+  "bytes": 8127958,
+  "downloaded_utc": "2026-12-05T07:44:04+00:00",
+  "note": "published window",
+  "rows": 15897,
+  "sha256": "61284062b74dc41f0e032bc98beb442aad85df3a2e48930bf6ccbb07bb14f0fc",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2025-07-25_2025-11-21.jsonl.gz": {
+  "bytes": 8420147,
+  "downloaded_utc": "2026-12-05T07:45:15+00:00",
+  "note": "published window",
+  "rows": 15910,
+  "sha256": "369d41c69d1fd1c0248ca99cb9e655a9aff55821083bb40ae6f4726acec9d523",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ },
+ "raw/nvd/nvd_2025-11-21_2026-03-20.jsonl.gz": {
+  "bytes": 10570738,
+  "downloaded_utc": "2026-12-05T07:46:47+00:00",
+  "note": "published window",
+  "rows": 19888,
+  "sha256": "afd29d9603e15a0337f8a3d022a6bb099b9260bac02c9da4d668a2976bf582a3",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0"
+ }
+}

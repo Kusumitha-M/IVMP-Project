@@ -1,0 +1,7 @@
+# Allow-list of authorised scan targets (lab/RULES.md). One per line.
+ivmp-lab-app:prod
+http://juice-shop:3000
+http://dvwa:80
+juice-shop
+dvwa
+lab-app

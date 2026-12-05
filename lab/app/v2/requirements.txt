@@ -1,0 +1,9 @@
+# Remediated versions (applied manually after IVMP recommendations were approved)
+flask==3.1.1
+jinja2==3.1.6
+werkzeug==3.1.3
+itsdangerous==2.2.0
+markupsafe==3.0.2
+pyyaml==6.0.2
+requests==2.32.4
+urllib3==2.5.0

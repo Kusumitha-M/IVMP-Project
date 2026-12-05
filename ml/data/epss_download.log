@@ -1,0 +1,137 @@
+2026-12-05 13:01:31,241 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-01-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:32,085 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-01-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:33,665 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-02-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:34,677 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-02-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:36,412 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-03-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:37,428 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-03-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:39,233 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-04-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:40,140 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-04-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:42,072 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-05-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:43,040 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-05-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:44,889 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-06-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:45,845 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-06-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:47,781 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-07-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:48,791 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-07-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:50,626 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-08-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:51,503 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-08-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:53,354 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-09-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:54,303 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-09-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:56,199 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-10-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:57,131 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-10-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:01:58,842 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-11-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:01:59,780 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-11-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:01,810 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2022-12-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:02,731 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2022-12-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:04,548 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-01-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:05,400 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-01-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:07,198 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-02-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:08,122 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-02-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:09,974 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-03-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:10,897 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-03-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:12,805 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-04-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:13,738 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-04-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:15,633 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-05-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:16,532 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-05-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:18,401 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-06-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:19,300 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-06-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:21,697 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-07-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:22,608 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-07-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:24,642 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-08-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:25,508 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-08-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:27,098 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-09-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:27,508 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-09-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:29,407 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-10-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:29,810 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-10-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:31,871 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-11-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:32,715 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-11-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:34,728 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2023-12-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:35,664 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2023-12-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:37,674 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-01-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:38,593 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-01-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:40,697 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-02-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:41,695 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-02-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:43,996 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-03-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:44,965 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-03-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:47,431 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-04-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:48,296 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-04-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:50,838 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-05-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:51,733 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-05-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:53,973 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-06-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:54,844 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-06-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:02:57,936 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-07-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:02:59,039 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-07-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:03:01,818 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-08-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:03:02,798 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-08-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:03:05,473 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-09-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:03:06,328 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-09-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:03:08,277 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-10-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:03:09,151 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-10-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:03:11,167 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-11-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:03:12,114 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-11-01.csv.gz "HTTP/1.1 200 OK"
+2026-12-05 13:03:14,424 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:03:15,281 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 403 Forbidden"
+2026-12-05 13:03:15,285 WARNING fetch failed (HTTP 403 from https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz), retry 1/5 in 3s
+2026-12-05 13:03:18,436 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:03:19,025 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 403 Forbidden"
+2026-12-05 13:03:19,025 WARNING fetch failed (HTTP 403 from https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz), retry 2/5 in 6s
+2026-12-05 13:03:25,421 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:03:26,246 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 403 Forbidden"
+2026-12-05 13:03:26,246 WARNING fetch failed (HTTP 403 from https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz), retry 3/5 in 12s
+2026-12-05 13:03:38,658 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:03:39,600 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 403 Forbidden"
+2026-12-05 13:03:39,601 WARNING fetch failed (HTTP 403 from https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz), retry 4/5 in 24s
+2026-12-05 13:04:04,087 INFO HTTP Request: GET https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 301 Moved Permanently"
+2026-12-05 13:04:04,938 INFO HTTP Request: GET https://epss.empiricalsecurity.com/epss_scores-2024-12-01.csv.gz "HTTP/1.1 403 Forbidden"
+2026-12-05 13:04:04,938 WARNING fetch failed (HTTP 403 from https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz), retry 5/5 in 48s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\src\ivmp_ml\collect.py", line 147, in <module>
+    main()
+  File "D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\src\ivmp_ml\collect.py", line 133, in main
+    print(collect_epss(d))
+          ^^^^^^^^^^^^^^^
+  File "D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\src\ivmp_ml\collect.py", line 62, in collect_epss
+    raw = sources.download_epss(day)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\src\ivmp_ml\sources.py", line 75, in download_epss
+    return get(url, timeout=120).content
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\src\ivmp_ml\http.py", line 39, in get
+    raise FetchError(f"giving up on {url}: {last_exc}")
+ivmp_ml.http.FetchError: giving up on https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz: HTTP 403 from https://epss.cyentia.com/epss_scores-2024-12-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-01-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-02-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-03-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-04-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-05-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-06-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-07-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-08-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-09-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-10-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-11-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2022-12-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-01-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-02-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-03-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-04-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-05-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-06-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-07-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-08-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-09-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-10-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-11-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2023-12-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-01-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-02-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-03-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-04-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-05-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-06-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-07-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-08-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-09-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-10-01.csv.gz
+D:\INTELLIGENT VULNERABILITY MANAGEMENT PLATFORM\ml\data\raw\epss\epss_2024-11-01.csv.gz

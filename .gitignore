@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Data & artefacts (reproducible via scripts; see ml/data/MANIFEST.md)
+ml/data/raw/**
+ml/data/interim/**
+ml/data/processed/**
+!ml/data/**/.gitkeep
+ml/models/**/*.joblib
+backend/storage/
+storage/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+test-results/
+playwright-report/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.tmp/

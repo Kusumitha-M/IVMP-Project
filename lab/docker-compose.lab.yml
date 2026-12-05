@@ -1,0 +1,16 @@
+# Isolated lab network: internal=true means no route to the internet or the host LAN.
+name: ivmp-lab
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    networks: [lab]
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    networks: [lab]
+  lab-app:
+    image: ivmp-lab-app:prod
+    networks: [lab]
+networks:
+  lab:
+    name: ivmp_lab
+    internal: true
