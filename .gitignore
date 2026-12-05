@@ -36,3 +36,4 @@ Thumbs.db
 .idea/
 .vscode/
 .tmp/
+ml/data/*.log
