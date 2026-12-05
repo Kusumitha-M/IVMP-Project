@@ -89,10 +89,19 @@ def load_ti(raw: Path) -> None:
 def load_nvd(raw: Path, only_findings: bool) -> None:
     from app.db.session import SessionLocal
     from app.models import Finding
-    from app.threat_intel.service import load_nvd_files
+    from app.db.base import utcnow
+    from app.threat_intel.service import _status, load_nvd_files
+    files = sorted((raw / "nvd").glob("nvd_*.jsonl.gz"))
+    if not files:
+        sys.exit(f"no NVD files in {raw / 'nvd'} (run `python -m ivmp_ml.collect nvd` first)")
     with SessionLocal() as db:
         ids = set(db.execute(select(Finding.cve_id).where(Finding.cve_id.is_not(None))).scalars()) if only_findings else None
-        n = load_nvd_files(db, sorted((raw / "nvd").glob("nvd_*.jsonl.gz")), only_ids=ids)
+        n = load_nvd_files(db, files, only_ids=ids)
+        st = _status(db, "nvd")  # record the offline bulk load so feed health reflects it
+        st.last_attempt = st.last_success = utcnow()
+        st.records, st.last_error = n, None
+        st.version = f"bulk files {files[0].name} .. {files[-1].name}" + (" (finding CVEs only)" if only_findings else "")
+        db.commit()
     print(f"loaded {n} NVD records")
 
 

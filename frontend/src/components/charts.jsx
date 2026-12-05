@@ -84,9 +84,9 @@ export function Histogram({ data, height = 180 }) {
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barCategoryGap={2}>
           <CartesianGrid vertical={false} stroke={INK.grid} />
-          <XAxis dataKey="bucket" {...axis} interval={0} fontSize={10} />
+          <XAxis dataKey="bucket" {...axis} interval={0} tickFormatter={(b) => String(b).split("-")[0]} />
           <YAxis allowDecimals={false} {...axis} axisLine={false} />
-          <Tooltip cursor={{ fill: "rgba(0,0,0,0.04)" }} content={<TipBox />} />
+          <Tooltip cursor={{ fill: "rgba(0,0,0,0.04)" }} content={({ label, ...p }) => <TipBox {...p} label={`Score ${label}`} />} />
           <Bar dataKey="count" name="Findings" fill={SERIES_1} radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
@@ -96,22 +96,42 @@ export function Histogram({ data, height = 180 }) {
 
 // Diverging horizontal bars (blue <-> red, gray zero line): SHAP contributions in log-odds.
 const POS = "#b42318", NEG = "#1b64be";
+const signed = (v, d = 2) => (v >= 0 ? "+" : "") + v.toFixed(d);
+
+// Value label at the outer end of each bar: right of positive bars, left of negative bars (never under the axis labels).
+function EndLabel({ x, y, width, height, value }) {
+  if (value === undefined || value === null) return null;
+  const left = Math.min(x, x + width), right = Math.max(x, x + width);
+  const neg = value < 0;
+  return (
+    <text x={neg ? left - 4 : right + 4} y={y + height / 2} dy="0.35em" textAnchor={neg ? "end" : "start"}
+      fill={INK.secondary} fontSize={10}>{signed(value)}</text>
+  );
+}
+
 export function ShapBars({ factors, height }) {
   const rows = (factors || []).map((f) => ({ name: f.label, value: f.shap, raw: f.value, fill: f.shap >= 0 ? POS : NEG }));
   const h = height || Math.max(140, rows.length * 30 + 30);
+  const lo = Math.min(0, ...rows.map((r) => r.value)), hi = Math.max(0, ...rows.map((r) => r.value));
+  const pad = (hi - lo || 1) * 0.2;  // room for the end labels on both sides
+  const span = hi - lo + 2 * pad;
+  const step = span > 6 ? 2 : span > 3 ? 1 : span > 1.2 ? 0.5 : span > 0.5 ? 0.2 : 0.1;  // round ticks that include 0
+  const domain = [lo < 0 ? -Math.ceil((pad - lo) / step) * step : 0, hi > 0 ? Math.ceil((hi + pad) / step) * step : 0];
+  const ticks = [];
+  for (let t = domain[0]; t <= domain[1] + 1e-9; t += step) ticks.push(Math.round(t * 100) / 100);
   return (
     <TableToggle rows={rows.map((r) => ({ ...r, value: r.value.toFixed(3), raw: r.raw ?? "–" }))}
       columns={[{ key: "name", label: "Feature" }, { key: "raw", label: "Value" }, { key: "value", label: "SHAP (log-odds)" }]}>
       <ResponsiveContainer width="100%" height={h}>
-        <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 48, left: 8, bottom: 0 }} barCategoryGap={6}>
+        <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }} barCategoryGap={6}>
           <CartesianGrid horizontal={false} stroke={INK.grid} />
-          <XAxis type="number" {...axis} />
+          <XAxis type="number" {...axis} domain={domain} ticks={ticks} tickFormatter={(v) => v.toFixed(1)} />
           <YAxis type="category" dataKey="name" width={190} {...axis} axisLine={false} />
           <ReferenceLine x={0} stroke={INK.axis} />
-          <Tooltip cursor={{ fill: "rgba(0,0,0,0.04)" }} content={<TipBox fmt={(v) => (v >= 0 ? "+" : "") + v.toFixed(3)} />} />
+          <Tooltip cursor={{ fill: "rgba(0,0,0,0.04)" }} content={<TipBox fmt={(v) => signed(v, 3)} />} />
           <Bar dataKey="value" name="SHAP" radius={4} isAnimationActive={false}>
             {rows.map((r, i) => <Cell key={i} fill={r.fill} />)}
-            <LabelList dataKey="value" position="right" fill={INK.secondary} fontSize={10} formatter={(v) => (v >= 0 ? "+" : "") + v.toFixed(2)} />
+            <LabelList dataKey="value" content={<EndLabel />} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

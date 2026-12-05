@@ -291,6 +291,38 @@ def run(data_path: Path | None = None) -> dict:
     return metadata
 
 
+def weighted_reliability(y, p, w, n_bins: int = 10) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Reliability curve that honours the 1/sampling-rate weights: weighted-quantile bins on the prediction,
+    observed = sum(w*y)/sum(w), predicted = sum(w*p)/sum(w) per bin. Returns (mean_pred, observed, bin_weight)."""
+    order = np.argsort(p)
+    p, y, w = np.asarray(p)[order], np.asarray(y)[order], np.asarray(w)[order]
+    cw = np.cumsum(w) / w.sum()
+    bins = np.minimum((cw * n_bins).astype(int), n_bins - 1)
+    mp, ob, bw = [], [], []
+    for b in range(n_bins):
+        m = bins == b
+        if m.any():
+            mp.append((w[m] * p[m]).sum() / w[m].sum())
+            ob.append((w[m] * y[m]).sum() / w[m].sum())
+            bw.append(w[m].sum())
+    return np.array(mp), np.array(ob), np.array(bw)
+
+
+def reliability_plot(path, y, w, preds: dict) -> None:
+    fig, ax = plt.subplots(figsize=(5, 4.5))
+    lo = 1e-6
+    for name, p in preds.items():
+        mp, ob, _ = weighted_reliability(y, p, w)
+        ax.plot(np.maximum(mp, lo), np.maximum(ob, lo), marker="o", ms=3, lw=1, label=name)
+    ax.plot([lo, 1], [lo, 1], ls=":", c="grey", label="perfect calibration")
+    ax.set(xscale="log", yscale="log", xlabel="Mean predicted probability (weighted)",
+           ylabel="Observed KEV-30 rate (weighted)", title="Calibration (test period, population-weighted)")
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
 def _plots(version, te, preds: dict, p_blend, importance: pd.Series) -> None:
     rdir = config.REPORTS_DIR / version
     rdir.mkdir(parents=True, exist_ok=True)
@@ -306,18 +338,7 @@ def _plots(version, te, preds: dict, p_blend, importance: pd.Series) -> None:
     fig.tight_layout()
     fig.savefig(rdir / "pr_curves.png", dpi=130)
     plt.close(fig)
-    fig, ax = plt.subplots(figsize=(5, 4.5))
-    for name in ("logreg", "xgboost", "lightgbm", "random_forest"):
-        if name in preds:
-            frac, mean = calibration_curve(y, preds[name], n_bins=10, strategy="quantile")
-            ax.plot(mean, frac, marker="o", ms=3, lw=1, label=name)
-    ax.plot([0, 1], [0, 1], ls=":", c="grey")
-    ax.set(xscale="log", yscale="log", xlabel="Predicted probability", ylabel="Observed frequency (unweighted bins)",
-           title="Calibration (test period)")
-    ax.legend(fontsize=7)
-    fig.tight_layout()
-    fig.savefig(rdir / "calibration.png", dpi=130)
-    plt.close(fig)
+    reliability_plot(rdir / "calibration.png", y, w, {n: preds[n] for n in ("logreg", "xgboost", "lightgbm", "random_forest") if n in preds})
     top = importance.head(15)[::-1]
     fig, ax = plt.subplots(figsize=(6, 4.5))
     ax.barh([features.human_name(i) for i in top.index], top.values, color="#3b5b92")

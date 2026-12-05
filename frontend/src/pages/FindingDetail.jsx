@@ -110,7 +110,7 @@ export default function FindingDetail() {
               ["Weakness (CWE)", ti.cwes.length ? ti.cwes.map((c) => `${c.cwe_id} ${c.name}`).join("; ") : f.cwe_id || "–"],
             ]} />
             {ti.attack_techniques.length > 0 && <div><h3 className="mb-1 text-xs font-medium text-ink-muted">MITRE ATT&CK techniques (via CWE → CAPEC)</h3>
-              <div className="flex flex-wrap gap-1.5">{ti.attack_techniques.map((t) => <span key={t.id} className="rounded border border-black/10 bg-slate-50 px-1.5 py-0.5 text-xs">{t.id} {t.name}</span>)}</div></div>}
+              <AttackList items={ti.attack_techniques} /></div>}
           </div> : <p className="text-sm text-ink-muted">Non-CVE finding – no CVE threat intelligence.</p>}
         </Section>
       </div>
@@ -148,6 +148,19 @@ export default function FindingDetail() {
         </tbody></table>
       </Section>
       {modal && <ActionModal kind={modal} finding={f} onClose={() => setModal(null)} onDone={() => { setModal(null); reload(); }} />}
+    </div>
+  );
+}
+
+const ATTACK_CAP = 12;
+function AttackList({ items }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, ATTACK_CAP);
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {shown.map((t) => <span key={t.id} className="rounded border border-black/10 bg-slate-50 px-1.5 py-0.5 text-xs">{t.id} {t.name}</span>)}
+      {items.length > ATTACK_CAP && <button className="text-xs text-ink-muted underline" onClick={() => setAll(!all)}>
+        {all ? "show fewer" : `+${items.length - ATTACK_CAP} more`}</button>}
     </div>
   );
 }

@@ -46,7 +46,9 @@ export default function MlModel() {
       </Section>}
       {m.variants_test && <Section title="EPSS handling and baselines (test period)">
         <table className="w-full"><thead><tr>{["Variant", "PR-AUC", "ROC-AUC", "Brier", "Top-10 % coverage"].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
-          <tbody>{Object.entries(m.variants_test).map(([k, v]) => <tr key={k}><td className="td">{k}</td><td className="td num">{f4(v.pr_auc)}</td><td className="td num">{f4(v.roc_auc)}</td><td className="td num">{v.brier?.toExponential(2) ?? "–"}</td><td className="td num">{f4(v.top_10pct)}</td></tr>)}</tbody></table>
+          <tbody>{Object.entries(m.variants_test).filter(([, v]) => v.pr_auc !== undefined).map(([k, v]) => <tr key={k}><td className="td">{k}</td><td className="td num">{f4(v.pr_auc)}</td><td className="td num">{f4(v.roc_auc)}</td><td className="td num">{v.brier?.toExponential(2) ?? "–"}</td><td className="td num">{f4(v.top_10pct)}</td></tr>)}</tbody></table>
+        {Object.entries(m.variants_test).filter(([, v]) => v.pr_auc === undefined && v.precision !== undefined).map(([k, v]) => (
+          <p key={k} className="mt-2 text-xs text-ink-muted"><span className="font-medium text-ink">{k}</span> ({v.note || "binary policy"}): precision {v.precision.toExponential(2)}, recall {f4(v.recall)}, flags {(100 * v.flagged_share).toFixed(1)} % of CVE-months – a yes/no rule has no ranking, so PR-AUC/ROC-AUC do not apply.</p>))}
       </Section>}
       <div className="grid gap-4 lg:grid-cols-3">
         <Section title="Precision–recall curves"><Plot name="pr_curves.png" alt="Precision-recall curves of all models on the test period" /></Section>
