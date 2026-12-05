@@ -24,7 +24,7 @@ def main() -> None:
     art = joblib.load(config.MODELS_DIR / version / "model.joblib")
     te = pd.read_parquet(config.PROCESSED_DIR / "snapshots.parquet")
     te = te[te.split == "test"].reset_index(drop=True)
-    p_ml = art["calibrator"].predict(art["model"].predict_proba(te[art["features"]])[:, 1])
+    p_ml = art["calibrator"].predict(art["model"].predict_proba(te[art["features"]].astype("float32"))[:, 1])
     p_ep = np.where(te.epss.notna(), art["epss_calibrator"].predict(te.epss.fillna(0).values), np.nan)
     p_blend = np.where(np.isnan(p_ep), p_ml, 0.7 * p_ml + 0.3 * np.nan_to_num(p_ep))
     y, w = te.label.values, te.weight.values

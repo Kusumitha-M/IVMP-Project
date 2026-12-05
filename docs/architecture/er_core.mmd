@@ -1,0 +1,257 @@
+erDiagram
+  tenants {
+    int id PK
+    varchar name
+    timestamptz created_at
+  }
+  users {
+    int id PK
+    int tenant_id FK
+    varchar email
+    varchar full_name
+    varchar hashed_password
+    varchar role
+    varchar team
+    bool is_active
+    varchar mfa_secret
+    bool mfa_enabled
+    int failed_logins
+    timestamptz locked_until
+    timestamptz last_login
+    timestamptz created_at
+  }
+  audit_log {
+    int id PK
+    int tenant_id FK
+    int user_id FK
+    varchar user_email
+    varchar action
+    varchar entity_type
+    varchar entity_id
+    json details
+    varchar ip_address
+    timestamptz created_at
+    varchar prev_hash
+    varchar hash
+  }
+  assets {
+    int id PK
+    int tenant_id FK
+    varchar name
+    varchar identifier
+    varchar asset_type
+    varchar hostname
+    varchar ip_address
+    varchar os
+    varchar environment
+    varchar business_unit
+    int owner_id FK
+    varchar owner_team
+    int criticality
+    varchar exposure
+    varchar data_classification
+    varchar status
+    json tags
+    text notes
+    double risk_score
+    timestamptz first_seen
+    timestamptz last_seen
+  }
+  scan_imports {
+    int id PK
+    int tenant_id FK
+    varchar scanner
+    varchar filename
+    varchar file_sha256
+    varchar stored_path
+    varchar status
+    text error
+    json stats
+    int uploaded_by FK
+    varchar source
+    timestamptz created_at
+    timestamptz completed_at
+  }
+  findings {
+    int id PK
+    int tenant_id FK
+    int asset_id FK
+    varchar fingerprint
+    varchar cve_id
+    varchar cwe_id
+    varchar title
+    text description
+    varchar scanner
+    varchar scanner_severity
+    float scanner_score
+    varchar package_name
+    varchar installed_version
+    varchar fixed_version_scanner
+    varchar ecosystem
+    varchar purl
+    varchar target
+    int port
+    varchar protocol
+    json evidence
+    text solution
+    varchar status
+    float risk_score
+    varchar risk_band
+    timestamptz due_date
+    timestamptz first_seen
+    timestamptz last_seen
+    timestamptz fixed_at
+    int reopen_count
+    int last_scan_id FK
+  }
+  finding_observations {
+    int id PK
+    int finding_id FK
+    int scan_id FK
+    timestamptz seen_at
+  }
+  risk_scores {
+    int id PK
+    int finding_id FK
+    float p
+    float s
+    float a
+    float e
+    float t
+    float c
+    varchar p_source
+    json weights
+    int weights_version
+    float raw_score
+    float final_score
+    varchar band
+    varchar override_rule
+    bool analyst_override
+    json explanation
+    bool is_current
+    timestamptz computed_at
+  }
+  risk_acceptances {
+    int id PK
+    int tenant_id FK
+    int finding_id FK
+    int requested_by FK
+    text justification
+    varchar status
+    int approver_id FK
+    text decision_note
+    timestamptz expires_at
+    timestamptz created_at
+    timestamptz decided_at
+  }
+  cves {
+    varchar cve_id PK
+    text description
+    timestamptz published
+    timestamptz last_modified
+    varchar vuln_status
+    varchar cvss_version
+    float cvss_score
+    varchar cvss_vector
+    varchar cvss_source_type
+    varchar av
+    varchar ac
+    varchar pr
+    varchar ui
+    varchar scope
+    varchar c
+    varchar i
+    varchar a
+    json cwe_ids
+    json cpe_vendors
+    json cpe_products
+    json cpe_ranges
+    int reference_count
+    json reference_urls
+    varchar source
+    timestamptz fetched_at
+  }
+  kev_entries {
+    varchar cve_id PK
+    varchar vendor
+    varchar product
+    varchar name
+    date date_added
+    date due_date
+    bool ransomware_use
+    text short_description
+    text required_action
+  }
+  epss_scores {
+    varchar cve_id PK
+    date score_date PK
+    float epss
+    float percentile
+  }
+  ml_predictions {
+    int id PK
+    varchar cve_id
+    varchar model_version
+    float p_ml
+    float p_epss_cal
+    float epss_raw
+    float p_final
+    varchar source
+    json top_factors
+    float base_value
+    timestamptz created_at
+  }
+  remediation_findings {
+    int remediation_id PK
+    int finding_id PK
+  }
+  remediations {
+    int id PK
+    int tenant_id FK
+    varchar group_key
+    varchar action_type
+    varchar title
+    varchar package_name
+    varchar ecosystem
+    varchar target_version
+    text command
+    text rollback
+    text verification
+    json details
+    json sources
+    varchar confidence
+    float risk_reduction
+    float effort
+    float priority
+    varchar status
+    int approved_by FK
+    timestamptz approved_at
+    varchar assignee_team
+    varchar ticket_key
+    varchar ticket_url
+    text status_note
+    text script
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  tenants ||--o{ users : "tenant_id"
+  tenants |o--o{ audit_log : "tenant_id"
+  users |o--o{ audit_log : "user_id"
+  tenants ||--o{ assets : "tenant_id"
+  users |o--o{ assets : "owner_id"
+  users |o--o{ scan_imports : "uploaded_by"
+  tenants ||--o{ scan_imports : "tenant_id"
+  assets ||--o{ findings : "asset_id"
+  scan_imports |o--o{ findings : "last_scan_id"
+  tenants ||--o{ findings : "tenant_id"
+  findings ||--o{ finding_observations : "finding_id"
+  scan_imports ||--o{ finding_observations : "scan_id"
+  findings ||--o{ risk_scores : "finding_id"
+  users |o--o{ risk_acceptances : "approver_id"
+  findings ||--o{ risk_acceptances : "finding_id"
+  tenants ||--o{ risk_acceptances : "tenant_id"
+  users ||--o{ risk_acceptances : "requested_by"
+  findings ||--o{ remediation_findings : "finding_id"
+  remediations ||--o{ remediation_findings : "remediation_id"
+  tenants ||--o{ remediations : "tenant_id"
+  users |o--o{ remediations : "approved_by"

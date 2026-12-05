@@ -61,7 +61,7 @@ test("analyst can use every dashboard page with live API data", async ({ page })
   await shot("06_asset_detail");
 
   await page.getByRole("link", { name: "Scans" }).click();
-  await expect(page.getByText("trivy_fs_lab-app_v1.json")).toBeVisible();
+  await expect(page.getByText("trivy_fs_lab-app_v1.json").first()).toBeVisible();
   await shot("07_scans");
 
   await page.getByRole("link", { name: "Remediation" }).click();

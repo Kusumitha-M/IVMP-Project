@@ -50,6 +50,13 @@ export default function MlModel() {
         {Object.entries(m.variants_test).filter(([, v]) => v.pr_auc === undefined && v.precision !== undefined).map(([k, v]) => (
           <p key={k} className="mt-2 text-xs text-ink-muted"><span className="font-medium text-ink">{k}</span> ({v.note || "binary policy"}): precision {v.precision.toExponential(2)}, recall {f4(v.recall)}, flags {(100 * v.flagged_share).toFixed(1)} % of CVE-months – a yes/no rule has no ranking, so PR-AUC/ROC-AUC do not apply.</p>))}
       </Section>}
+      {m.confidence && <Section title="Uncertainty – bootstrap 95 % confidence intervals (test period)">
+        <table className="w-full"><thead><tr>{["Variant", "PR-AUC", "ROC-AUC", "Top-10 % coverage"].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
+          <tbody>{Object.entries(m.confidence.variants).map(([k, v]) => <tr key={k}><td className="td">{k}</td>
+            {["pr_auc", "roc_auc", "top_10pct"].map((x) => <td key={x} className="td num">{f4(v[x].point)} <span className="text-ink-muted">[{f4(v[x].ci95[0])} – {f4(v[x].ci95[1])}]</span></td>)}</tr>)}</tbody></table>
+        <p className="mt-2 text-xs text-ink-muted">{m.confidence.method}; {m.confidence.resamples} resamples of {m.confidence.test_cves.toLocaleString()} CVEs with {m.confidence.test_positives} positives.
+          {Object.entries(m.confidence.paired || {}).map(([k, v]) => ` ${k.replaceAll("_", " ")}: [${f4(v.ci95[0])}, ${f4(v.ci95[1])}], blend better in ${(100 * v.share_positive).toFixed(0)} % of resamples.`)}</p>
+      </Section>}
       <div className="grid gap-4 lg:grid-cols-3">
         <Section title="Precision–recall curves"><Plot name="pr_curves.png" alt="Precision-recall curves of all models on the test period" /></Section>
         <Section title="Calibration"><Plot name="calibration.png" alt="Reliability diagram of calibrated probabilities" /></Section>

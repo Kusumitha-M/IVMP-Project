@@ -170,7 +170,10 @@ def ml_model(p: Principal = Depends(require("ml:read"))):
     from app.ml_serving.predictor import model_info
     info = model_info()
     md = info.get("metadata") or {}
+    ci_path = get_settings().ivmp_model_dir.parent / "reports" / str(info.get("version")) / "confidence.json"
+    confidence = json.loads(ci_path.read_text(encoding="utf-8")) if ci_path.is_file() else None
     return {k: v for k, v in info.items() if k != "metadata"} | {
+        "confidence": confidence,
         "target": md.get("target"), "trained_at": md.get("created_utc"), "features": md.get("features"),
         "epss_in_features": md.get("epss_in_features"), "threshold_f1_validation": md.get("threshold_f1_validation"),
         "dataset": md.get("dataset"), "models": md.get("models"), "variants_test": md.get("variants_test"),
@@ -178,7 +181,7 @@ def ml_model(p: Principal = Depends(require("ml:read"))):
         "shap_global_top20": md.get("shap_global_top20"), "train_seconds": md.get("train_seconds"),
         "blend": {"w_ml": 0.7, "w_epss_calibrated": 0.3, "kev_observed": "P = 1.0"},
         "limitations": ["Target is a KEV-addition proxy for exploitation; KEV under-counts exploitation (ADR-001).",
-                        "Few positives per period: PR-AUC estimates are noisy (see confidence notes in report).",
+                        "Few positives per period: PR-AUC estimates are noisy – see the bootstrap 95 % confidence intervals.",
                         "Vendor/selection bias: KEV over-represents large enterprise vendors."]}
 
 
