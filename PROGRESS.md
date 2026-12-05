@@ -2,12 +2,12 @@
 
 Legend: ✅ done and verified by tests · 🟡 in progress (code written, not yet fully verified) · ⬜ pending · ⛔ blocked
 
-_Last updated: 2026-12-05 (after commit 797e94b)_
+_Last updated: 2026-12-05 (after commit daca9b1)_
 
 ## ⛔ BLOCKER (needs the project owner)
 **Docker Desktop engine is not responding (HTTP 500 on every API call).** Root cause: drive C: filled up because
 Docker's virtual disk lives at `C:\Users\Manoj\AppData\Local\Docker\wsl\disk\docker_data.vhdx` (36 GB).
-C: has ~8.6 GB free, but the engine still returns HTTP 500 (re-checked after the deployment commit); `docker desktop restart` timed out (processes did not stop).
+C: has ~8.6 GB free, but the engine still returns HTTP 500 (re-checked after the final documentation commit); `docker desktop restart` timed out (processes did not stop).
 I did **not** force-kill Docker or run `wsl --shutdown`, because that would stop any other WSL/Docker work on the machine.
 Owner action (in order):
 1. Quit Docker Desktop from the tray (or reboot Windows).
@@ -31,10 +31,10 @@ runs of the test-suite, Nmap/ZAP lab scans, image-mode Trivy scans, docker-compo
 | 9 Risk engine | ✅ | Synopsis formula, overrides, SLA; persisted per finding with all components (`app/risk/service.py`). |
 | 10 Remediation | ✅ | Version-aware engine, OSV verification (online), grouping, priority = risk reduction/effort, approval-gated script text, rescan → `verified`. |
 | 11 Auth / RBAC / audit | ✅ | JWT + refresh, TOTP MFA, lockout, rate limit, 5 roles, developer asset scoping, scoped API keys, hash-chained audit (verified in tests). |
-| 12 Dashboard (frontend) | ✅ | React 18 + Tailwind + Recharts, 17 pages (login, overview, Fix-First, vulnerabilities, finding detail with risk breakdown/SHAP/TI/ATT&CK, assets, scans, remediation + what-if + approval, risk acceptance, SLA, threat intel, ML model, reports, notifications, admin: users/API keys/audit/risk config/anomalies/system). All data from the live API. 18 screenshots in `docs/screenshots/`. |
-| 13 Testing | ✅ (SQLite) / ⛔ (PG) | pytest 67, Vitest 5, Playwright 2 (analyst + admin flows over every page, no console errors / 5xx), API E2E 15/15 steps (`docs/evidence/e2e_phase{1,2}.json`). PostgreSQL run is in CI but not yet executed (no Docker locally, no GitHub remote). |
+| 12 Dashboard (frontend) | ✅ | React 18 + Tailwind + Recharts, 18 pages (login, account (password + MFA self-service), overview, Fix-First, vulnerabilities, finding detail with risk breakdown/SHAP/TI/ATT&CK, assets, scans, remediation + what-if + approval, risk acceptance, SLA, threat intel, ML model, reports, notifications, admin: users/API keys/audit/risk config/anomalies/system). All data from the live API. 20 screenshots in `docs/screenshots/`. |
+| 13 Testing | ✅ (SQLite) / ⛔ (PG) | pytest 68, Vitest 5, Playwright 2 (analyst + admin flows over every page, no console errors / 5xx), API E2E 15/15 steps on a **fresh** instance (`docs/evidence/e2e_phase{1,2}.json`). Report: `docs/testing/TEST_REPORT.md`. PostgreSQL run is in CI but not yet executed (no Docker locally, no GitHub remote). |
 | 14 Deployment | 🟡 | Written and statically validated: `backend/Dockerfile`, `frontend/Dockerfile` + `nginx.conf`, `docker-compose.yml` (db, redis, backend, worker, beat, frontend; profiles `monitoring`, `mail`), `deploy/prometheus` (scrape + alert rules), Grafana provisioning + dashboard, `.github/workflows/ci.yml`, `scripts/ivmp_gate.py` (tested live: pass → 0, KEV/Critical → 1, bad key → 2). `docker compose config` passes for all profiles. **Image build and fresh-environment run ⛔ Docker.** |
-| 15 Documentation | ⬜ | |
+| 15 Documentation | ✅ | `README.md`; `docs/INSTALL.md`; `docs/user-manual/USER_MANUAL.md`; `docs/DEMO.md` + `scripts/demo_reset.sh`; `docs/architecture/ARCHITECTURE.md` (system context, layers, deployment, DFD 0/1, sequence, state machines, risk computation, ER core/full) with 11 rendered diagrams in `docs/architecture/img/`; generated `data_dictionary.md`, `docs/api/openapi.json` + `ENDPOINTS.md`; `docs/testing/TEST_REPORT.md` + generated `backend_test_results.md`/JUnit; `ml/reports/LATEST.md` (with bootstrap CIs); `docs/report/FINAL_REPORT.md` + `FINAL_REPORT.pdf` (38 pages, figures and screenshots embedded). Docker-dependent sections are marked as not yet executed. |
 
 Phase 2 / Stretch implemented in code: Celery worker/beat (`app/workers`), notifications (in-app/email/Slack), Jira,
 Isolation Forest anomaly detection, ATT&CK mapping in finding detail, SBOM import, risk acceptance (four-eyes + expiry),
@@ -61,6 +61,10 @@ Base rate ≈ 6×10⁻⁵ per CVE-month, so PR-AUC values are small in absolute 
 | 2026-12-05 | `pytest backend/tests` (after deployment work) | 67 passed |
 | 2026-12-05 | `ruff check` (E9,F) · `alembic upgrade head && alembic check` on SQLite · `docker compose config` | clean · no drift · valid |
 | 2026-12-05 | `scripts/ivmp_gate.py` against live API | fs v1 → PASSED (0); rootfs v1 → FAILED, 2 KEV Criticals (1); invalid key → 2 |
+| 2026-12-05 | `python -m ivmp_ml.confidence --b 500` | point estimates match metadata; blend > ML-only and > raw EPSS in 100 % of paired resamples |
+| 2026-12-05 | `pytest backend/tests` (after escalation alerts + config validator) | 68 passed |
+| 2026-12-05 | `npx playwright test` (incl. Account/MFA + notification deliveries) | 2 passed, 20 screenshots |
+| 2026-12-05 | E2E 15/15 on a fresh instance (`scripts/demo_reset.sh`) | 1 asset, 44 findings → 44 verified fixed, 7 remediations verified, org risk 100 → 0, audit chain valid (26 entries); escalation alert in-app sent, e-mail/Slack recorded `skipped` |
 
 ## Fixes made after visual review of the screenshots
 SHAP labels collided with axis labels (now outside bar ends, round ticks incl. 0); histogram tick overlap; ATT&CK list
@@ -69,9 +73,13 @@ capped at 12 (+N more); `load-nvd` now records feed status; CVSS≥7 rule baseli
 population-weighted, regenerated with `python -m ivmp_ml.replot` (no retraining; metrics unchanged).
 
 ## Next exact steps (resume here)
-1. Docs (Stage 15): architecture, ER and DFD diagrams; installation guide; user manual; final report; demo script.
-2. After Docker is fixed (owner action above): `docker compose up -d --build` on a clean checkout (fresh-environment
-   test), `docker compose run --rm backend cli load-ti`, rerun E2E against port 8088; `IVMP_TEST_DATABASE_URL=… pytest`;
-   real Nmap/ZAP lab scans → parser fixtures/tests; image-mode Trivy; Celery worker/beat live check; Mailpit e-mail test.
-3. Needs owner accounts: Slack webhook, Jira Cloud token (code paths report "not configured" until set); a GitHub
+All 15 stages are implemented; Stage 14 runtime verification and some Stage 5/13 runs are blocked by Docker only.
+1. **Owner:** fix Docker (blocker section above).
+2. Then: `docker compose up -d --build` on a clean checkout (fresh-environment test), `docker compose run --rm backend cli load-ti`,
+   rerun E2E against port 8088; `IVMP_TEST_DATABASE_URL=… pytest` on PostgreSQL; real Nmap/ZAP lab scans → parser
+   fixtures/tests; image-mode Trivy; Celery worker/beat live check; Mailpit e-mail test (`--profile mail`).
+   Update `docs/testing/TEST_REPORT.md` §7 and the final report with the results.
+3. **Owner accounts needed:** Slack webhook, Jira Cloud token (code paths report "not configured" until set); a GitHub
    remote to run the CI workflow.
+
+Local helpers (git-ignored): demo credentials `.tmp/demo/demo.env`, gate API key `.tmp/demo/gate_key.env`.
