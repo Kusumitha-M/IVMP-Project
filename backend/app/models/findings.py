@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, utcnow
+from app.db.base import Base, UTCDateTime, utcnow
 from app.models.assets import Asset
 from app.models.identity import JSONType
 
@@ -27,8 +27,8 @@ class ScanImport(Base):
     stats: Mapped[dict] = mapped_column(JSONType, default=dict)
     uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     source: Mapped[str] = mapped_column(String(20), default="upload")  # upload | api | ci
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class Finding(Base):
@@ -61,10 +61,10 @@ class Finding(Base):
     status: Mapped[str] = mapped_column(String(20), default="new", index=True)
     risk_score: Mapped[float] = mapped_column(Float, default=0.0)
     risk_band: Mapped[str] = mapped_column(String(10), default="Low", index=True)
-    due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    fixed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    due_date: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    first_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    last_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    fixed_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     reopen_count: Mapped[int] = mapped_column(Integer, default=0)
     last_scan_id: Mapped[int | None] = mapped_column(ForeignKey("scan_imports.id"))
     asset: Mapped[Asset] = relationship(lazy="joined")
@@ -75,7 +75,7 @@ class FindingObservation(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     finding_id: Mapped[int] = mapped_column(ForeignKey("findings.id", ondelete="CASCADE"), index=True)
     scan_id: Mapped[int] = mapped_column(ForeignKey("scan_imports.id", ondelete="CASCADE"), index=True)
-    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    seen_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class FindingEvent(Base):
@@ -87,7 +87,7 @@ class FindingEvent(Base):
     to_status: Mapped[str] = mapped_column(String(20))
     reason: Mapped[str | None] = mapped_column(String(500))
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class RiskScore(Base):
@@ -111,7 +111,7 @@ class RiskScore(Base):
     analyst_override: Mapped[bool] = mapped_column(Boolean, default=False)
     explanation: Mapped[dict] = mapped_column(JSONType, default=dict)
     is_current: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
-    computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    computed_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class ScoreOverride(Base):
@@ -123,7 +123,7 @@ class ScoreOverride(Base):
     justification: Mapped[str] = mapped_column(Text)
     feedback: Mapped[str | None] = mapped_column(String(20))  # too_high | too_low
     active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class RiskAcceptance(Base):
@@ -136,9 +136,9 @@ class RiskAcceptance(Base):
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|approved|rejected|expired
     approver_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     decision_note: Mapped[str | None] = mapped_column(Text)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class ScoringConfig(Base):
@@ -150,7 +150,7 @@ class ScoringConfig(Base):
     sla_days: Mapped[dict] = mapped_column(JSONType)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class AnomalyAlert(Base):
@@ -158,9 +158,9 @@ class AnomalyAlert(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), index=True)
     asset_id: Mapped[int] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"), index=True)
-    day: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    day: Mapped[datetime] = mapped_column(UTCDateTime())
     score: Mapped[float] = mapped_column(Float)
     features: Mapped[dict] = mapped_column(JSONType, default=dict)
     message: Mapped[str] = mapped_column(String(500))
     acknowledged: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)

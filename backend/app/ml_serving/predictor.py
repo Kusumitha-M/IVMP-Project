@@ -15,11 +15,11 @@ import numpy as np
 import pandas as pd
 from ivmp_ml import features
 from sqlalchemy import func, select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.db.base import utcnow
+from app.db.upsert import upsert
 from app.models import Cve, EpssScore, Exploit, KevEntry, MlPrediction, ModelRegistry
 from app.risk.scoring import blend_probability
 
@@ -191,9 +191,7 @@ class ModelService:
             rows.append({"cve_id": cid, "model_version": self.version, "p_ml": p_ml, "p_epss_cal": p_ep, "epss_raw": e,
                          "p_final": float(p_final), "source": source, "top_factors": factors_map.get(cid, []),
                          "base_value": base, "created_at": now})
-        stmt = pg_insert(MlPrediction).values(rows)
-        db.execute(stmt.on_conflict_do_update(index_elements=["cve_id", "model_version"],
-                                              set_={k: stmt.excluded[k] for k in rows[0] if k not in ("cve_id", "model_version")}))
+        upsert(db, MlPrediction, rows, ["cve_id", "model_version"], chunk=500)
 
     @staticmethod
     def _heuristic(cve: Cve | None, db: Session) -> float:

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Table, Text
+from sqlalchemy import Column, Float, ForeignKey, Integer, String, Table, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, utcnow
+from app.db.base import Base, UTCDateTime, utcnow
 from app.models.findings import Finding
 from app.models.identity import JSONType
 
@@ -39,12 +39,12 @@ class Remediation(Base):
     priority: Mapped[float] = mapped_column(Float, default=0.0)
     status: Mapped[str] = mapped_column(String(20), default="proposed", index=True)
     approved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
-    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    approved_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     assignee_team: Mapped[str | None] = mapped_column(String(120))
     ticket_key: Mapped[str | None] = mapped_column(String(60))
     ticket_url: Mapped[str | None] = mapped_column(String(500))
     status_note: Mapped[str | None] = mapped_column(Text)
     script: Mapped[str | None] = mapped_column(Text)  # optional approval-gated script TEXT (never executed)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, onupdate=utcnow)
     findings: Mapped[list[Finding]] = relationship(secondary=remediation_findings, lazy="selectin")

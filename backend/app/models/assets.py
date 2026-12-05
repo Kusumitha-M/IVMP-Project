@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, utcnow
+from app.db.base import Base, UTCDateTime, utcnow
 from app.models.identity import JSONType
 
 EXPOSURES = ("internet", "dmz", "internal", "isolated")
@@ -37,8 +37,8 @@ class Asset(Base):
     tags: Mapped[dict] = mapped_column(JSONType, default=dict)
     notes: Mapped[str | None] = mapped_column(Text)
     risk_score: Mapped[float] = mapped_column(default=0.0)
-    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    first_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    last_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     controls: Mapped[list[AssetControl]] = relationship(cascade="all, delete-orphan", lazy="selectin")
 
 
@@ -64,8 +64,8 @@ class AssetService(Base):
     service: Mapped[str | None] = mapped_column(String(80))
     product: Mapped[str | None] = mapped_column(String(160))
     version: Mapped[str | None] = mapped_column(String(80))
-    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    first_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    last_seen: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class SbomDocument(Base):
@@ -76,7 +76,7 @@ class SbomDocument(Base):
     format: Mapped[str] = mapped_column(String(20))  # cyclonedx | spdx
     spec_version: Mapped[str | None] = mapped_column(String(20))
     component_count: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
 class SbomComponent(Base):

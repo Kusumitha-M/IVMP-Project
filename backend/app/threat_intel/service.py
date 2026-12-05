@@ -16,11 +16,11 @@ import pandas as pd
 from ivmp_ml import sources
 from ivmp_ml.nvd import NvdClient, parse_cve, read_jsonl_gz
 from sqlalchemy import delete, func, select, text
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.db.base import utcnow
+from app.db.upsert import insert_for, upsert
 from app.models import AttackTechnique, Cve, CweEntry, EpssScore, Exploit, FeedStatus, KevEntry
 
 log = logging.getLogger(__name__)
@@ -58,16 +58,7 @@ def _run_feed(db: Session, feed: str, fn, *args) -> dict:
 
 
 def _chunked_upsert(db: Session, model, rows: list[dict], conflict_cols: list[str], chunk: int = 2000) -> None:
-    if not rows:
-        return
-    cols = [c for c in rows[0] if c not in conflict_cols]
-    for i in range(0, len(rows), chunk):
-        stmt = pg_insert(model).values(rows[i:i + chunk])
-        if cols:
-            stmt = stmt.on_conflict_do_update(index_elements=conflict_cols, set_={c: stmt.excluded[c] for c in cols})
-        else:
-            stmt = stmt.on_conflict_do_nothing(index_elements=conflict_cols)
-        db.execute(stmt)
+    upsert(db, model, rows, conflict_cols, chunk)
 
 
 # ------------------------------------------------------------------ KEV
@@ -93,6 +84,11 @@ def _load_epss(db: Session, raw: bytes | None = None) -> dict:
     buf = io.StringIO()
     df.assign(score_date=score_date.isoformat())[["cve_id", "score_date", "epss", "percentile"]].to_csv(
         buf, index=False, header=False)
+    if db.bind.dialect.name != "postgresql":  # portable path (tests / SQLite)
+        rows = df.assign(score_date=score_date)[["cve_id", "score_date", "epss", "percentile"]].to_dict("records")
+        _chunked_upsert(db, EpssScore, rows, ["cve_id", "score_date"])
+        db.commit()
+        return {"records": len(df), "version": f"{meta.get('model_version', '')} {score_date}"}
     conn = db.connection().connection  # raw psycopg connection for COPY
     with conn.cursor() as cur:
         cur.execute("CREATE TEMP TABLE IF NOT EXISTS epss_stage (cve_id text, score_date date, epss float8, percentile float8) ON COMMIT DROP")
@@ -144,7 +140,7 @@ def _load_capec(db: Session, raw: bytes | None = None) -> dict:
     rows = [{"capec_id": r["capec_id"], "capec_name": r["name"][:300], "technique_id": tid, "technique_name": tname[:300]}
             for r in df.to_dict("records") for tid, tname in r["attack_techniques"]]
     if rows:
-        db.execute(pg_insert(AttackTechnique).values(rows))
+        db.execute(insert_for(db)(AttackTechnique).values(rows))
     db.commit()
     return {"records": len(rows)}
 
@@ -284,7 +280,7 @@ def import_snapshot(db: Session, path: Path) -> dict:
             if table == "capec_attack_map":
                 db.execute(delete(AttackTechnique))
                 if rows:
-                    db.execute(pg_insert(AttackTechnique).values([{k: v for k, v in r.items() if k != "id"} for r in rows]))
+                    db.execute(insert_for(db)(AttackTechnique).values([{k: v for k, v in r.items() if k != "id"} for r in rows]))
             elif table in models:
                 model, keys = models[table]
                 _chunked_upsert(db, model, rows, keys)
