@@ -26,7 +26,6 @@ import numpy as np
 import pandas as pd
 import shap
 import xgboost as xgb
-from sklearn.calibration import calibration_curve
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.isotonic import IsotonicRegression

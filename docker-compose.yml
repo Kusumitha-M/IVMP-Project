@@ -1,15 +1,43 @@
+# IVMP – full stack.   cp .env.example .env  (fill in secrets)   then:
+#   docker compose up -d --build                          # db, redis, backend, worker, beat, frontend  -> http://localhost:8088
+#   docker compose --profile monitoring up -d             # + Prometheus (127.0.0.1:9090) and Grafana (127.0.0.1:3000)
+#   docker compose --profile mail up -d                   # + Mailpit local SMTP sink (UI 127.0.0.1:8025) for e-mail tests
+#   docker compose run --rm backend cli load-ti           # load downloaded threat-intel files (ml/data/raw, read-only mount)
+# All secrets come from .env – nothing is hard-coded here. Only the web UI listens on all interfaces; everything
+# else is bound to 127.0.0.1 or internal to the compose network.
 name: ivmp
+
+x-backend: &backend
+  image: ivmp-backend:${IVMP_IMAGE_TAG:-local}
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    POSTGRES_HOST: db
+    POSTGRES_PORT: "5432"
+    REDIS_URL: redis://redis:6379/0
+    IVMP_TASK_BACKEND: ${IVMP_TASK_BACKEND_COMPOSE:-celery}
+    IVMP_STORAGE_DIR: /app/storage
+    IVMP_MODEL_DIR: /app/ml/models
+    IVMP_ML_ROOT: /app/ml
+  volumes:
+    - scanstore:/app/storage                 # uploaded scan files, shared by API and worker
+    - ./ml/data/raw:/app/ml/data/raw:ro      # optional offline threat-intel files for `cli load-ti` / `load-nvd`
+  security_opt:
+    - no-new-privileges:true
 
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"                # host access for local development/tests only
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -19,5 +47,99 @@ services:
       timeout: 5s
       retries: 20
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "100"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    <<: *backend
+    command: ["api"]
+    ports:
+      - "127.0.0.1:8000:8000"                # API for scripts / CI gate on this host; browsers use the frontend proxy
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *backend
+    command: ["worker"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 15s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      backend: { condition: service_healthy }   # migrations have run
+
+  beat:
+    <<: *backend
+    command: ["beat"]
+    healthcheck:
+      disable: true
+    depends_on:
+      backend: { condition: service_healthy }
+
+  frontend:
+    image: ivmp-frontend:${IVMP_IMAGE_TAG:-local}
+    build:
+      context: frontend
+    restart: unless-stopped
+    ports:
+      - "${IVMP_WEB_PORT:-8088}:8080"
+    depends_on:
+      backend: { condition: service_healthy }
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------- optional profiles
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    volumes:
+      - ./deploy/prometheus:/etc/prometheus:ro
+      - promdata:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on: [backend]
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:11.3.1
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env for the monitoring profile}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on: [prometheus]
+
+  mailpit:
+    profiles: ["mail"]
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"                # web UI showing captured e-mails (nothing leaves the machine)
+
 volumes:
   pgdata:
+  redisdata:
+  scanstore:
+  promdata:
+  grafanadata:

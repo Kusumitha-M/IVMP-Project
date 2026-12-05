@@ -1,0 +1,7 @@
+# Project lint policy used by CI: correctness only (syntax errors + pyflakes: undefined names, unused imports, ...).
+line-length = 130
+target-version = "py312"
+extend-exclude = [".venv", ".tools", ".tmp", "frontend", "ml/notebooks"]
+
+[lint]
+select = ["E9", "F"]

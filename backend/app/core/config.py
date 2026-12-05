@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -46,6 +46,15 @@ class Settings(BaseSettings):
     jira_email: str | None = None
     jira_api_token: str | None = None
     jira_project_key: str | None = None
+
+    @model_validator(mode="after")
+    def _no_placeholder_secrets_in_production(self) -> "Settings":
+        if self.ivmp_env.lower() == "production":
+            bad = [n for n in ("ivmp_secret_key", "postgres_password", "ivmp_bootstrap_admin_password")
+                   if "change-me" in (getattr(self, n) or "")]
+            if bad:
+                raise ValueError(f"placeholder values still set for {', '.join(bad)} – generate real secrets in .env")
+        return self
 
     @property
     def database_url(self) -> str:
