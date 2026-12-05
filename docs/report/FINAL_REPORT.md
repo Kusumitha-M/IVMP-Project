@@ -214,7 +214,25 @@ The architecture follows the eight layers of the synopsis. Full diagrams are in
 | Fig. 9 Risk computation | `img/09_risk_computation.png` |
 | Fig. 10–11 ER diagram (core / full) | `img/10_er_core.png`, `img/11_er_full.png` |
 
-![Layered architecture](../architecture/img/02_layered_architecture.png)
+![Fig. 1 System context](../architecture/img/01_system_context.png)
+
+*Fig. 1 – System context*
+
+![Fig. 2 Layered architecture](../architecture/img/02_layered_architecture.png)
+
+*Fig. 2 – Layered architecture (synopsis layers)*
+
+![Fig. 4 DFD level 0](../architecture/img/04_dfd_level0.png)
+
+*Fig. 4 – Data-flow diagram, level 0*
+
+![Fig. 5 DFD level 1](../architecture/img/05_dfd_level1.png)
+
+*Fig. 5 – Data-flow diagram, level 1*
+
+![Fig. 6 Sequence](../architecture/img/06_sequence_scan_to_verify.png)
+
+*Fig. 6 – Sequence: scan → prioritise → approve → verify*
 
 **Key design decisions** (ADRs in `docs/decisions/`):
 - **ADR-001: target = KEV addition within 30 days.** It is a public, dated and authoritative proxy for exploitation.
@@ -232,6 +250,10 @@ The architecture follows the eight layers of the synopsis. Full diagrams are in
     CVE and threat intel; ML predictions and model registry; risk scores, configurations and overrides; remediations;
     risk acceptances; notifications; anomaly alerts.
   - The full data dictionary is generated from the models (`docs/architecture/data_dictionary.md`).
+
+**Fig. 10 – Core entity-relationship diagram** (generated from the SQLAlchemy models)
+
+![Fig. 10 ER core](../architecture/img/10_er_core.png)
 
 ---
 
@@ -423,8 +445,14 @@ The CVSS ≥ 7 policy flags 52.2 % of CVE-months, with precision 0.0001 and reca
    that EPSS reacts to observed exploitation activity, which often occurs at about the same time as a KEV listing
    rather than before it.
 4. **Calibration:**
-   - the population-weighted reliability curve follows the diagonal at the low probabilities where almost all CVEs lie (`ml/reports/…/calibration.png`);
+   - the population-weighted reliability curve follows the diagonal at the low probabilities where almost all CVEs lie (Fig. 12);
    - a first version of this plot ignored the sampling weights and was corrected during review (see the report's Revisions section).
+
+![Fig. 12 Calibration](../../ml/reports/kev30-xgboost-202612050807/calibration.png)
+![Fig. 13 PR curves](../../ml/reports/kev30-xgboost-202612050807/pr_curves.png)
+![Fig. 14 SHAP](../../ml/reports/kev30-xgboost-202612050807/shap_global.png)
+
+*Fig. 12 – Calibration (population-weighted) · Fig. 13 – Precision-recall curves · Fig. 14 – Global SHAP importance*
 
 ### 7.5 Bias check
 Vendor-group breakdown on the test period:
@@ -479,6 +507,10 @@ w1 = 0.30, w2 = 0.15, w3 = 0.20, w4 = 0.15, w5 = 0.20, w6 = 0.15.
 **Asset risk:** 1 − Π(1 − rᵢ/100).
 
 Weights and SLA are versioned. They are validated (w1..w5 must sum to 1), audited, and every change triggers a rescore.
+
+![Fig. 9 Risk computation](../architecture/img/09_risk_computation.png)
+
+*Fig. 9 – Risk computation*
 
 **Worked examples.** These are unit-tested golden values from the synopsis:
 - **Vuln A**, an internet-facing critical asset, KEV-listed:
@@ -705,7 +737,23 @@ into verified risk reduction while keeping humans in control and every decision 
 
 - **A.** Architecture, diagrams and data dictionary: `docs/architecture/`.
 - **B.** REST API reference: `docs/api/ENDPOINTS.md`, `docs/api/openapi.json`.
-- **C.** Screenshots: `docs/screenshots/01_login.png` … `20_account_mfa_setup.png`.
+- **C.** Screenshots: `docs/screenshots/01_login.png` … `20_account_mfa_setup.png`. A selection follows.
+
+![Overview](../screenshots/02_overview.png)
+
+*C.1 Overview dashboard*
+
+![Finding detail](../screenshots/05_finding_detail_shap.png)
+
+*C.2 Finding detail: score breakdown, ML prediction with SHAP, threat intelligence*
+
+![Remediation detail](../screenshots/09_remediation_detail.png)
+
+*C.3 Remediation detail (approval-gated instructions)*
+
+![ML model](../screenshots/12_ml_model.png)
+
+*C.4 ML model page*
 - **D.** ML evaluation report: `ml/reports/LATEST.md`; plots and `confidence.json` in `ml/reports/kev30-xgboost-202612050807/`.
 - **E.** Test results: `docs/testing/TEST_REPORT.md`, `docs/testing/backend_test_results.md`; E2E evidence `docs/evidence/`.
 - **F.** Installation guide `docs/INSTALL.md`, user manual `docs/user-manual/USER_MANUAL.md`, demo guide `docs/DEMO.md`.

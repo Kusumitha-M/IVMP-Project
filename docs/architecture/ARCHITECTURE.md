@@ -29,7 +29,7 @@ Every layer reads and writes the storage layer. The diagram shows the processing
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 640}}}%%
 flowchart TB
-  L7["<b>7 · Presentation</b><br/>React 18 + Tailwind + Recharts SPA (17 pages) · OpenAPI /api/docs"]
+  L7["<b>7 · Presentation</b><br/>React 18 + Tailwind + Recharts SPA (18 pages) · OpenAPI /api/docs"]
   SEC["<b>Security (cross-cutting)</b><br/>JWT + refresh · TOTP MFA · RBAC, 5 roles · scoped API keys · hash-chained audit log"]
   L1["<b>1 · Data collection</b><br/>upload UI/API · CI gate client · SBOM import · Celery beat feed sync"]
   L2["<b>2 · Ingestion & normalisation</b><br/>8 parsers → NormalizedFinding · asset resolution · fingerprint de-dup · reopen · rescan verification"]
@@ -49,7 +49,7 @@ flowchart TB
 | 4 Machine learning | same feature code for training and serving; calibrated P(KEV ≤ 30 d); SHAP top factors; EPSS blended after calibration (ADR-002); Isolation Forest | `ml/src/ivmp_ml/*`, `ml_serving/` |
 | 5 Risk & recommendation | `100·clamp(w1P+w2S+w3A+w4E+w5T−w6C)`; KEV+internet ≥ 85; T=0+isolated ≤ 64; asset `1−Π(1−r/100)`; versioned weights | `risk/`, `remediation/` |
 | 6 Workflow & integration | human approval gate, status machine, SLA, risk acceptance with expiry, in-app/e-mail/Slack, Jira, CI gate | `api/v1/routes/remediation.py`, `risk/acceptance.py`, `integrations/` |
-| 7 Presentation | 17 pages, role-filtered navigation, every chart with a table view | `frontend/src/` |
+| 7 Presentation | 18 pages, role-filtered navigation, every chart with a table view | `frontend/src/` |
 | 8 Storage | PostgreSQL (prod) / SQLite (tests, demo) via dialect-aware upserts; Redis; file store | `db/`, `alembic/` |
 
 ## 3. Deployment (docker compose)
