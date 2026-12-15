@@ -1,38 +1,48 @@
 import { Link } from "react-router-dom";
-import { BandBadge, Empty, ErrorBox, Loading, PageHeader, Status } from "../components/ui";
+import Icon from "../components/icons";
+import { BandBadge, Empty, ErrorBox, Loading, PageHeader, Pill, Status } from "../components/ui";
 import { useApi } from "../lib/hooks";
-import { daysUntil } from "../lib/format";
+import { BANDS, daysUntil } from "../lib/format";
 
 export default function FixFirst() {
   const { data, error, loading, reload } = useApi("/findings/fix-first?limit=50");
+  const counts = Object.fromEntries(BANDS.map((b) => [b, (data || []).filter((f) => f.risk_band === b).length]));
+  const overdue = (data || []).filter((f) => { const d = daysUntil(f.due_date); return d !== null && d < 0; }).length;
   return (
     <div>
-      <PageHeader title="Fix first" subtitle="Highest risk first; earlier SLA deadline breaks ties. Each item shows why it ranks here." />
-      <ErrorBox error={error} onRetry={reload} />
-      {loading && !data ? <Loading /> : data && !data.length ? <Empty>No open findings – import a scan to begin.</Empty> : data && (
-        <div className="card p-0 overflow-x-auto">
-          <table className="w-full">
-            <thead><tr><th className="th">#</th><th className="th">Risk</th><th className="th">Vulnerability</th><th className="th">Asset</th><th className="th">Why</th><th className="th">Status</th><th className="th">SLA</th></tr></thead>
-            <tbody>
-              {data.map((f) => {
-                const d = daysUntil(f.due_date);
-                return (
-                  <tr key={f.id} className="hover:bg-slate-50">
-                    <td className="td num text-ink-muted">{f.rank}</td>
-                    <td className="td"><BandBadge band={f.risk_band} score={f.risk_score} /></td>
-                    <td className="td"><Link to={`/findings/${f.id}`} className="font-medium hover:underline">{f.cve_id || f.title}</Link>
-                      <div className="text-xs text-ink-muted">{f.package_name ? `${f.package_name} ${f.installed_version || ""}` : f.title}</div></td>
-                    <td className="td">{f.asset_name}<div className="text-xs text-ink-muted">{f.asset_exposure}</div></td>
-                    <td className="td text-xs"><ul className="list-disc pl-4">{f.reasons.map((r) => <li key={r}>{r}</li>)}</ul></td>
-                    <td className="td"><Status value={f.status} /></td>
-                    <td className={`td num whitespace-nowrap ${d !== null && d < 0 ? "text-red-800 font-medium" : ""}`}>
-                      {d === null ? "–" : d < 0 ? `⚠ ${-d} d overdue` : `${d} d left`}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      <PageHeader title="Risk prioritisation" eyebrow="Threat intelligence" icon="target"
+        subtitle="Fix First: highest contextual risk first, earlier SLA deadline breaks ties. Every item explains why it ranks where it does." />
+      {data && data.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="eyebrow mr-1">Top {data.length}</span>
+          {BANDS.filter((b) => counts[b]).map((b) => <span key={b} className="sev" data-band={b}>{counts[b]} {b}</span>)}
+          {overdue > 0 && <Pill tone="danger" icon="clock">{overdue} overdue</Pill>}
         </div>
+      )}
+      <ErrorBox error={error} onRetry={reload} />
+      {loading && !data ? <div className="card"><Loading rows={8} /></div> : data && !data.length ? <Empty icon="target" title="No open findings">Import a scan to begin.</Empty> : data && (
+        <ol className="space-y-2.5">
+          {data.map((f) => {
+            const d = daysUntil(f.due_date);
+            return (
+              <li key={f.id} className="card card-interactive flex flex-wrap items-start gap-4 p-4 sm:flex-nowrap">
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold num ${f.rank <= 3 ? "bg-gradient-to-br from-[rgb(var(--sev-critical))] to-[rgb(var(--sev-high))] text-white shadow-lift" : "bg-surface-3 text-ink-muted"}`}>{f.rank}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link to={`/findings/${f.id}`} className="link text-[15px]">{f.cve_id || f.title}</Link>
+                    <BandBadge band={f.risk_band} score={f.risk_score} /><Status value={f.status} />
+                  </div>
+                  <div className="mt-0.5 text-xs text-ink-faint">{f.package_name ? `${f.package_name} ${f.installed_version || ""} · ` : f.cve_id ? `${f.title} · ` : ""}{f.asset_name} ({f.asset_exposure})</div>
+                  <ul className="mt-2.5 flex flex-wrap gap-1.5">{f.reasons.map((r) => <li key={r} className="chip"><Icon name="check" size={11} className="text-accent-ink" />{r}</li>)}</ul>
+                </div>
+                <div className="shrink-0 text-right">
+                  {d === null ? <span className="text-xs text-ink-faint">no SLA</span> : d < 0
+                    ? <Pill tone="danger" icon="clock">{-d} d overdue</Pill> : <Pill tone={d <= 7 ? "warn" : "neutral"} icon="clock">{d} d left</Pill>}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       )}
     </div>
   );

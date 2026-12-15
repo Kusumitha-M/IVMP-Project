@@ -2,9 +2,12 @@
 
 Legend: ✅ done and verified by tests · 🟡 in progress (code written, not yet fully verified) · ⬜ pending · ⛔ blocked
 
-_Last updated: 2026-12-05 (after commit daca9b1)_
+_Last updated: 2026-12-15 (UI redesign: premium dashboard, Day/Night theme)_
 
 ## ⛔ BLOCKER (needs the project owner)
+> **2026-12-15:** Docker now runs; the compose stack (db, redis, backend, worker, beat, frontend) is up and healthy
+> (UI :8088, API 127.0.0.1:8010). The historical notes below are kept for reference.
+
 **Docker Desktop engine is not responding (HTTP 500 on every API call).** Root cause: drive C: filled up because
 Docker's virtual disk lives at `C:\Users\Manoj\AppData\Local\Docker\wsl\disk\docker_data.vhdx` (36 GB).
 C: has ~8.6 GB free, but the engine still returns HTTP 500 (re-checked after the final documentation commit); `docker desktop restart` timed out (processes did not stop).
@@ -31,7 +34,7 @@ runs of the test-suite, Nmap/ZAP lab scans, image-mode Trivy scans, docker-compo
 | 9 Risk engine | ✅ | Synopsis formula, overrides, SLA; persisted per finding with all components (`app/risk/service.py`). |
 | 10 Remediation | ✅ | Version-aware engine, OSV verification (online), grouping, priority = risk reduction/effort, approval-gated script text, rescan → `verified`. |
 | 11 Auth / RBAC / audit | ✅ | JWT + refresh, TOTP MFA, lockout, rate limit, 5 roles, developer asset scoping, scoped API keys, hash-chained audit (verified in tests). |
-| 12 Dashboard (frontend) | ✅ | React 18 + Tailwind + Recharts, 18 pages (login, account (password + MFA self-service), overview, Fix-First, vulnerabilities, finding detail with risk breakdown/SHAP/TI/ATT&CK, assets, scans, remediation + what-if + approval, risk acceptance, SLA, threat intel, ML model, reports, notifications, admin: users/API keys/audit/risk config/anomalies/system). All data from the live API. 20 screenshots in `docs/screenshots/`. |
+| 12 Dashboard (frontend) | ✅ | **Redesigned 2026-12-15** (Day/Night theme, grouped sidebar, KPI cards, charts A–H; see *UI redesign*). React 18 + Tailwind + Recharts, 21 pages (login, account (password + MFA self-service), overview, Fix-First, vulnerabilities, finding detail with risk breakdown/SHAP/TI/ATT&CK, assets, scans, remediation + what-if + approval, risk acceptance, SLA, threat intel, ML model, reports, notifications, admin: users/API keys/audit/risk config/anomalies/system). All data from the live API. 20 screenshots in `docs/screenshots/`. |
 | 13 Testing | ✅ (SQLite) / ⛔ (PG) | pytest 68, Vitest 5, Playwright 2 (analyst + admin flows over every page, no console errors / 5xx), API E2E 15/15 steps on a **fresh** instance (`docs/evidence/e2e_phase{1,2}.json`). Report: `docs/testing/TEST_REPORT.md`. PostgreSQL run is in CI but not yet executed (no Docker locally, no GitHub remote). |
 | 14 Deployment | 🟡 | Written and statically validated: `backend/Dockerfile`, `frontend/Dockerfile` + `nginx.conf`, `docker-compose.yml` (db, redis, backend, worker, beat, frontend; profiles `monitoring`, `mail`), `deploy/prometheus` (scrape + alert rules), Grafana provisioning + dashboard, `.github/workflows/ci.yml`, `scripts/ivmp_gate.py` (tested live: pass → 0, KEV/Critical → 1, bad key → 2). `docker compose config` passes for all profiles. **Image build and fresh-environment run ⛔ Docker.** |
 | 15 Documentation | ✅ | `README.md`; `docs/INSTALL.md`; `docs/user-manual/USER_MANUAL.md`; `docs/DEMO.md` + `scripts/demo_reset.sh`; `docs/architecture/ARCHITECTURE.md` (system context, layers, deployment, DFD 0/1, sequence, state machines, risk computation, ER core/full) with 11 rendered diagrams in `docs/architecture/img/`; generated `data_dictionary.md`, `docs/api/openapi.json` + `ENDPOINTS.md`; `docs/testing/TEST_REPORT.md` + generated `backend_test_results.md`/JUnit; `ml/reports/LATEST.md` (with bootstrap CIs); `docs/report/FINAL_REPORT.md` + `FINAL_REPORT.pdf` (38 pages, figures and screenshots embedded). Docker-dependent sections are marked as not yet executed. |
@@ -65,6 +68,26 @@ Base rate ≈ 6×10⁻⁵ per CVE-month, so PR-AUC values are small in absolute 
 | 2026-12-05 | `pytest backend/tests` (after escalation alerts + config validator) | 68 passed |
 | 2026-12-05 | `npx playwright test` (incl. Account/MFA + notification deliveries) | 2 passed, 20 screenshots |
 | 2026-12-05 | E2E 15/15 on a fresh instance (`scripts/demo_reset.sh`) | 1 asset, 44 findings → 44 verified fixed, 7 remediations verified, org risk 100 → 0, audit chain valid (26 entries); escalation alert in-app sent, e-mail/Slack recorded `skipped` |
+| 2026-12-15 | `pytest tests` (from `backend/`, after dashboard trend/CVSS/top-assets/SHAP additions) · `ruff check backend ml` | 68 passed · clean |
+| 2026-12-15 | `npx vitest run` (BandBadge updated; new theme persistence + nav model tests) · `npx vite build` | 11 passed · build OK |
+| 2026-12-15 | `npx playwright test` (spec updated to the new navigation labels; Log4Shell reached via `status=all`) | 2 passed, no console errors |
+| 2026-12-15 | Browser interaction script: theme toggle + refresh persistence, KPI → filtered list, Ctrl+K search, severity/CVSS filters, row panel, sidebar collapse + tooltips, all 17 sidebar links, mobile drawer | 38/38 checks pass |
+| 2026-12-15 | Screenshots of every route: admin + analyst, Day + Night, 1440 / 820 / 390 px; horizontal-overflow probe; production image on :8088 under the strict CSP | no console/API errors, no overflow |
+
+## UI redesign (2026-12-15)
+Design system on CSS variables (`frontend/src/index.css`, `tailwind.config.js`) with Day and Night token sets; theme stored in
+`localStorage.ivmp_theme`, applied before first paint by `public/theme-init.js` (separate file because of the CSP).
+Severity colours validated with the dataviz palette validator (Night red/orange/yellow deliberately lighter than the
+default band so they stay distinguishable on the dark surface; badges always carry the band name). New shell: grouped,
+collapsible sidebar (permission-filtered, only implemented routes), breadcrumbs, global search (Ctrl+K), notifications,
+theme switch, user menu with role. New pages: CVE Explorer, Remediation Workflow (board), Rescan & Verification.
+Dashboard: 6 KPI cards (click → filtered list) and charts A–H, all from the API. Backend additions for this:
+`/dashboard/overview` adds `trend[].org_risk/new/total/fixed_total`, `cvss` histogram, `top_assets_by_findings`,
+`status_counts`; `/findings` accepts `cvss_min`/`cvss_max` and returns `cvss`; `/ml/model` adds `shap_global`.
+**Honesty notes:** trends are reconstructed from each finding's first-seen and verified-fixed dates using today's
+risk scores (stated under the KPI cards); there is no stored score history. The organisation/asset risk uses the
+synopsis' aggregation 100·(1−∏(1−r/100)), which saturates at 100 for an asset with many Medium findings – the UI shows
+it as computed. Test account `ui-test-analyst@ivmp.local` (role analyst) was created for the UI checks.
 
 ## Fixes made after visual review of the screenshots
 SHAP labels collided with axis labels (now outside bar ends, round ticks incl. 0); histogram tick overlap; ATT&CK list

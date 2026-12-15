@@ -153,6 +153,12 @@ def test_full_workflow_upload_score_remediate_verify(client, users, kev):
     after = client.get("/api/v1/dashboard/overview", headers=analyst).json()
     assert after["band_counts"]["Critical"] < before["band_counts"]["Critical"]
     assert after["trend"][-1]["fixed"] >= 1
+    # reconstructed series used by the dashboard KPI sparklines agree with the live totals
+    last = after["trend"][-1]
+    assert last["open"] == after["totals"]["open_findings"] and last["org_risk"] == after["org_risk"]
+    assert last["fixed_total"] == after["status_counts"]["fixed"] >= 1
+    assert last["total"] == sum(n for s, n in after["status_counts"].items() if s != "false_positive")
+    assert sum(t["new"] for t in after["trend"]) == last["total"]
 
 
 def test_override_and_acceptance_four_eyes(client, users, kev, make_user):
@@ -198,6 +204,19 @@ def test_dashboard_sla_reports_audit(client, users, kev):
     ov = client.get("/api/v1/dashboard/overview", headers=admin).json()
     assert ov["totals"]["open_findings"] == sum(ov["band_counts"].values()) > 0
     assert len(ov["trend"]) == 30 and ov["model"]["available"] is True
+    # CVSS histogram covers every open finding exactly once (scored or unscored)
+    cv = ov["cvss"]
+    assert len(cv["bins"]) == 10 and sum(b["count"] for b in cv["bins"]) == cv["scored"] == sum(cv["by_range"].values())
+    assert cv["scored"] + cv["unscored"] == ov["totals"]["open_findings"]
+    assert [b["range"] for b in cv["bins"]][3:10:2] == ["Low", "Medium", "High", "Critical"]
+    top = ov["top_assets_by_findings"]
+    assert top and sum(top[0][b] for b in ("Critical", "High", "Medium", "Low")) == top[0]["open_findings"]
+    # findings list: CVSS value per row and CVSS range filter
+    page = client.get("/api/v1/findings?size=500", headers=admin).json()
+    crit = client.get("/api/v1/findings?size=500&cvss_min=9", headers=admin).json()
+    assert crit["total"] == cv["by_range"]["Critical"] and all(x["cvss"] >= 9 for x in crit["items"])
+    assert {x["id"] for x in crit["items"]} <= {x["id"] for x in page["items"]}
+    assert client.get("/api/v1/findings?cvss_min=11", headers=admin).status_code == 422
     sla = client.get("/api/v1/sla", headers=admin).json()
     assert set(sla["per_band"]) == {"Critical", "High", "Medium", "Low"}
     pdf = client.get("/api/v1/reports/executive.pdf", headers=admin)
@@ -207,6 +226,9 @@ def test_dashboard_sla_reports_audit(client, users, kev):
     assert client.get("/api/v1/reports/summary", headers=admin).json()["compliance"]
     ml = client.get("/api/v1/ml/model", headers=admin).json()
     assert ml["available"] and ml["epss_in_features"] is False and "xgboost" in ml["models"]
+    # global SHAP importances come labelled, largest first, straight from the model metadata
+    sg = ml["shap_global"]
+    assert sg and sg[0]["label"] != sg[0]["feature"] and sg == sorted(sg, key=lambda x: -x["mean_abs_shap"])
     assert client.get("/api/v1/ml/plots/shap_global.png", headers=admin).status_code == 200
     preds = client.get("/api/v1/ml/predictions", headers=admin).json()
     assert preds and all(0 <= p["p_final"] <= 1 for p in preds)

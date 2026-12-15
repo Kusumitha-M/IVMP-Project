@@ -47,7 +47,8 @@ class AcceptIn(BaseModel):
 
 def filtered(p: Principal, *, status: str | None = "open", band: str | None = None, asset_id: int | None = None,
              cve: str | None = None, search: str | None = None, scanner: str | None = None, kev: bool | None = None,
-             overdue: bool | None = None, exposure: str | None = None):
+             overdue: bool | None = None, exposure: str | None = None, cvss_min: float | None = None,
+             cvss_max: float | None = None):
     q = select(Finding).join(Asset, Asset.id == Finding.asset_id).where(Finding.tenant_id == p.tenant_id,
                                                                         Asset.status != "decommissioned")
     q = scoped(q, p)
@@ -75,6 +76,13 @@ def filtered(p: Principal, *, status: str | None = "open", band: str | None = No
         q = q.where(Finding.cve_id.in_(sub)) if kev else q.where(or_(Finding.cve_id.is_(None), Finding.cve_id.notin_(sub)))
     if overdue:
         q = q.where(Finding.status.in_(OPEN_STATUSES), Finding.due_date < utcnow())
+    if cvss_min is not None or cvss_max is not None:
+        nvd = select(Cve.cvss_score).where(Cve.cve_id == Finding.cve_id).scalar_subquery()
+        score = func.coalesce(nvd, Finding.scanner_score)  # same precedence as the dashboard CVSS histogram
+        if cvss_min is not None:
+            q = q.where(score >= cvss_min)
+        if cvss_max is not None:
+            q = q.where(score <= cvss_max)
     return q
 
 
@@ -86,14 +94,21 @@ SORTS = {"risk_score": Finding.risk_score, "due_date": Finding.due_date, "first_
 def list_findings(page: Page = Depends(), status: str | None = "open", band: str | None = None,
                   asset_id: int | None = None, cve: str | None = None, search: str | None = None,
                   scanner: str | None = None, kev: bool | None = None, overdue: bool | None = None,
-                  exposure: str | None = None,
+                  exposure: str | None = None, cvss_min: float | None = Query(None, ge=0, le=10),
+                  cvss_max: float | None = Query(None, ge=0, le=10),
                   sort: str = Query("-risk_score", pattern=r"^-?(risk_score|due_date|first_seen|cve_id|asset)$"),
                   p: Principal = Depends(require("findings:read")), db: Session = Depends(get_db)):
+    from app.api.v1.routes.dashboard import cvss_scores
     q = filtered(p, status=status, band=band, asset_id=asset_id, cve=cve, search=search, scanner=scanner, kev=kev,
-                 overdue=overdue, exposure=exposure)
+                 overdue=overdue, exposure=exposure, cvss_min=cvss_min, cvss_max=cvss_max)
     col = SORTS[sort.lstrip("-")]
     q = q.order_by(col.desc().nullslast() if sort.startswith("-") else col.asc().nullslast(), Finding.id)
-    return page.apply(db, q, finding_out)
+    rows: list[Finding] = []
+    out = page.apply(db, q, lambda f: rows.append(f) or finding_out(f))
+    scores = cvss_scores(db, rows)
+    for item in out["items"]:
+        item["cvss"] = scores.get(item["id"])
+    return out
 
 
 @router.get("/export.csv")

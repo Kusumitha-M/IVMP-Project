@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ErrorBox, Loading, Modal, PageHeader, Pagination, Status } from "../components/ui";
+import { Link, useSearchParams } from "react-router-dom";
+import Icon from "../components/icons";
+import { Callout, Empty, ErrorBox, Loading, Modal, PageHeader, Pagination, Pill, Status } from "../components/ui";
 import { api, qs } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useApi } from "../lib/hooks";
-import { BAND_COLOR, BANDS, fmtDate, fmtNum } from "../lib/format";
+import { BANDS, bandFor, fmtDate, fmtNum, titleCase } from "../lib/format";
+import { useToast } from "../lib/toast";
 
 export function AssetForm({ initial = {}, onSubmit, onCancel, create }) {
   const [a, setA] = useState({ name: "", asset_type: "host", ip_address: "", hostname: "", environment: "production",
@@ -34,62 +36,74 @@ export function AssetForm({ initial = {}, onSubmit, onCancel, create }) {
       <div><label className="label">Owner team</label><input className="input" value={a.owner_team || ""} onChange={ch("owner_team")} /></div>
       <div><label className="label">Business unit</label><input className="input" value={a.business_unit || ""} onChange={ch("business_unit")} /></div>
       <div><label className="label">Data classification</label><input className="input" value={a.data_classification || ""} onChange={ch("data_classification")} placeholder="e.g. PII, internal" /></div>
-      {error && <div className="col-span-2 text-sm text-red-800" role="alert">{error}</div>}
-      <div className="col-span-2 flex justify-end gap-2"><button type="button" className="btn" onClick={onCancel}>Cancel</button><button className="btn-primary">Save</button></div>
+      {error && <div className="col-span-2"><Callout tone="danger" icon="alertCircle">{error}</Callout></div>}
+      <div className="col-span-2 flex justify-end gap-2 pt-1"><button type="button" className="btn" onClick={onCancel}>Cancel</button><button className="btn-primary">Save</button></div>
     </form>
   );
 }
 
+const TYPE_ICON = { host: "server", container_image: "package", web_app: "globe", repository: "file", application: "layers", cloud_resource: "network" };
+const EXPOSURE_TONE = { internet: "danger", dmz: "warn", internal: "info", isolated: "neutral" };
+
 function MiniBands({ counts }) {
   const total = BANDS.reduce((s, b) => s + (counts?.[b] || 0), 0);
-  if (!total) return <span className="text-xs text-ink-muted">none</span>;
+  if (!total) return <span className="text-xs text-ink-faint">none</span>;
   return (
-    <span className="flex items-center gap-2 text-xs num" title={BANDS.map((b) => `${b}: ${counts[b]}`).join(", ")}>
-      {BANDS.filter((b) => counts[b]).map((b) => <span key={b} className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm" style={{ background: BAND_COLOR[b] }} />{b[0]} {counts[b]}</span>)}
-    </span>
+    <div className="w-32" title={BANDS.map((b) => `${b}: ${counts[b] || 0}`).join(", ")}>
+      <div className="flex h-1.5 overflow-hidden rounded-full bg-surface-3">
+        {BANDS.filter((b) => counts[b]).map((b) => <div key={b} style={{ width: `${(100 * counts[b]) / total}%`, background: `rgb(var(--sev-${b.toLowerCase()}))` }} />)}
+      </div>
+      <div className="mt-1 flex gap-2 text-[11px] num text-ink-muted">{BANDS.filter((b) => counts[b]).map((b) => <span key={b}>{b[0]} {counts[b]}</span>)}<span className="ml-auto font-semibold text-ink">{total}</span></div>
+    </div>
   );
 }
 
 export default function Assets() {
   const { can } = useAuth();
+  const toast = useToast();
+  const [sp] = useSearchParams();
   const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({ search: "", exposure: "", status: "" });
-  const [applied, setApplied] = useState(filters);
+  const init = { search: sp.get("search") || "", exposure: sp.get("exposure") || "", status: sp.get("status") || "" };
+  const [filters, setFilters] = useState(init);
+  const [applied, setApplied] = useState(init);
   const [creating, setCreating] = useState(false);
   const { data, error, loading, reload } = useApi(`/assets${qs({ page, size: 50, ...applied })}`);
+  const apply = (f) => { setPage(1); setFilters(f); setApplied(f); };
   return (
     <div>
-      <PageHeader title="Assets" subtitle="Inventory with business context – criticality and exposure drive the risk score"
-        actions={can("assets:write") && <button className="btn-primary" onClick={() => setCreating(true)}>Add asset</button>} />
-      <form className="card mb-3 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); setPage(1); setApplied(filters); }}>
-        <div className="min-w-[220px] flex-1"><label className="label">Search</label><input className="input" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} placeholder="name, identifier, IP" /></div>
-        <div><label className="label">Exposure</label><select className="input" value={filters.exposure} onChange={(e) => setFilters({ ...filters, exposure: e.target.value })}>
-          <option value="">All</option>{["internet", "dmz", "internal", "isolated"].map((x) => <option key={x}>{x}</option>)}</select></div>
-        <div><label className="label">Status</label><select className="input" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
-          <option value="">All</option>{["active", "unclassified", "quarantined", "decommissioned"].map((x) => <option key={x}>{x}</option>)}</select></div>
+      <PageHeader title="Asset management" eyebrow="Vulnerability management" icon="server" subtitle="Inventory with business context – criticality and exposure drive every risk score."
+        actions={can("assets:write") && <button className="btn-primary" onClick={() => setCreating(true)}><Icon name="plus" size={15} />Add asset</button>} />
+      <form className="card mb-4 flex flex-wrap items-center gap-2 p-4" onSubmit={(e) => { e.preventDefault(); apply(filters); }}>
+        <div className="relative min-w-[220px] flex-1"><Icon name="search" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
+          <input className="input pl-9" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} placeholder="Search name, identifier or IP" aria-label="Search assets" /></div>
+        <select className="input w-auto" aria-label="Exposure" value={filters.exposure} onChange={(e) => apply({ ...filters, exposure: e.target.value })}>
+          <option value="">All exposures</option>{["internet", "dmz", "internal", "isolated"].map((x) => <option key={x} value={x}>{titleCase(x)}</option>)}</select>
+        <select className="input w-auto" aria-label="Status" value={filters.status} onChange={(e) => apply({ ...filters, status: e.target.value })}>
+          <option value="">All statuses</option>{["active", "unclassified", "quarantined", "decommissioned"].map((x) => <option key={x} value={x}>{titleCase(x)}</option>)}</select>
         <button className="btn">Apply</button>
       </form>
       <ErrorBox error={error} onRetry={reload} />
-      {loading && !data ? <Loading /> : data && (
-        <div className="card overflow-x-auto p-0">
-          <table className="w-full">
-            <thead><tr><th className="th">Asset</th><th className="th">Type</th><th className="th">Risk</th><th className="th">Open findings</th><th className="th">Criticality</th><th className="th">Exposure</th><th className="th">Owner</th><th className="th">Status</th><th className="th">Last seen</th></tr></thead>
+      {loading && !data ? <div className="card"><Loading rows={6} /></div> : data && (
+        <div className="card overflow-hidden p-0">
+          {data.items.length ? <div className="table-wrap"><table>
+            <thead><tr><th className="th">Asset</th><th className="th">Risk</th><th className="th">Open findings</th><th className="th">Criticality</th><th className="th">Exposure</th><th className="th">Owner</th><th className="th">Status</th><th className="th">Last seen</th></tr></thead>
             <tbody>{data.items.map((a) => (
-              <tr key={a.id} className="hover:bg-slate-50">
-                <td className="td"><Link to={`/assets/${a.id}`} className="font-medium hover:underline">{a.name}</Link><div className="text-xs text-ink-muted">{a.identifier}</div></td>
-                <td className="td text-xs">{a.asset_type}</td>
-                <td className="td num font-medium">{fmtNum(a.risk_score)}</td>
+              <tr key={a.id} className="row">
+                <td className="td"><div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-ink-muted"><Icon name={TYPE_ICON[a.asset_type] || "server"} size={17} /></span>
+                  <div className="min-w-0"><Link to={`/assets/${a.id}`} className="link">{a.name}</Link><div className="truncate text-xs text-ink-faint">{a.identifier} · {a.asset_type}</div></div></div></td>
+                <td className="td"><div className="flex items-center gap-2"><span className="sev num" data-band={bandFor(a.risk_score)}>{fmtNum(a.risk_score)}</span></div></td>
                 <td className="td"><MiniBands counts={a.finding_counts} /></td>
-                <td className="td num">{a.criticality}/5</td><td className="td text-xs">{a.exposure}</td>
+                <td className="td"><div className="flex gap-0.5" title={`Criticality ${a.criticality}/5`}>{[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-3 w-1.5 rounded-sm ${n <= a.criticality ? "bg-accent" : "bg-surface-3"}`} />)}</div></td>
+                <td className="td"><Pill tone={EXPOSURE_TONE[a.exposure] || "neutral"}>{titleCase(a.exposure)}</Pill></td>
                 <td className="td text-xs">{a.owner_team || "–"}</td><td className="td"><Status value={a.status} /></td>
-                <td className="td num text-xs">{fmtDate(a.last_seen)}</td>
+                <td className="td num text-xs text-ink-muted">{fmtDate(a.last_seen)}</td>
               </tr>))}</tbody>
-          </table>
+          </table></div> : <div className="p-6"><Empty icon="server" title="No assets match">Assets are created automatically by scan imports, or add one manually.</Empty></div>}
           <Pagination page={data.page} size={data.size} total={data.total} onPage={setPage} />
         </div>
       )}
       {creating && <Modal title="Add asset" onClose={() => setCreating(false)}>
-        <AssetForm create onCancel={() => setCreating(false)} onSubmit={async (body) => { await api("/assets", { method: "POST", body }); setCreating(false); reload(); }} />
+        <AssetForm create onCancel={() => setCreating(false)} onSubmit={async (body) => { await api("/assets", { method: "POST", body }); toast.success(`Asset ${body.name} created.`); setCreating(false); reload(); }} />
       </Modal>}
     </div>
   );

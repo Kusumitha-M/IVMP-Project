@@ -29,20 +29,55 @@ def _open_findings(db: Session, p: Principal):
 
 
 def trend(db: Session, p: Principal, days: int) -> list[dict]:
-    """Daily open-finding counts and summed risk, reconstructed from first_seen / fixed_at."""
-    q = select(Finding.first_seen, Finding.fixed_at, Finding.risk_score, Finding.risk_band, Finding.status).join(
-        Asset, Asset.id == Finding.asset_id).where(Finding.tenant_id == p.tenant_id, Asset.status != "decommissioned")
-    rows = db.execute(scoped(q, p)).all()
+    """Daily open-finding counts and risk, reconstructed from first_seen / fixed_at.
+
+    Scores and bands are the findings' *current* values (no per-day score history is stored), so the series shows
+    how the current risk picture built up over time. org_risk applies the same aggregation as the live organisation
+    score: per-asset 1 - prod(1 - r/100), then across assets.
+    """
+    q = select(Finding.first_seen, Finding.fixed_at, Finding.risk_score, Finding.risk_band, Finding.status,
+               Finding.asset_id).join(Asset, Asset.id == Finding.asset_id).where(
+        Finding.tenant_id == p.tenant_id, Asset.status != "decommissioned")
+    rows = [r for r in db.execute(scoped(q, p)).all() if r.status != "false_positive"]
     today = utcnow().replace(hour=23, minute=59, second=59, microsecond=0)
     out = []
     for d in range(days - 1, -1, -1):
         t = today - timedelta(days=d)
         live = [r for r in rows if r.first_seen <= t and (r.fixed_at is None or r.fixed_at > t)
-                and r.status not in ("false_positive",)]
+                and (r.fixed_at is not None or r.status in OPEN_STATUSES)]
+        per_asset: dict[int, list[float]] = {}
+        for r in live:
+            per_asset.setdefault(r.asset_id, []).append(r.risk_score)
         out.append({"date": t.date().isoformat(), "open": len(live), "risk_sum": round(sum(r.risk_score for r in live), 1),
+                    "org_risk": aggregate_risk([aggregate_risk(v) for v in per_asset.values()]),
                     **{b: sum(1 for r in live if r.risk_band == b) for b in BANDS},
-                    "fixed": sum(1 for r in rows if r.fixed_at and r.fixed_at.date() == t.date())})
+                    "fixed": sum(1 for r in rows if r.fixed_at and r.fixed_at.date() == t.date()),
+                    "new": sum(1 for r in rows if r.first_seen.date() == t.date()),
+                    "total": sum(1 for r in rows if r.first_seen <= t),
+                    "fixed_total": sum(1 for r in rows if r.fixed_at and r.fixed_at <= t)})
     return out
+
+
+def cvss_range(score: float) -> str:
+    """CVSS v3 qualitative severity rating."""
+    return "None" if score == 0 else "Low" if score < 4 else "Medium" if score < 7 else "High" if score < 9 else "Critical"
+
+
+def cvss_scores(db: Session, findings) -> dict[int, float | None]:
+    """finding id -> NVD base score, else the scanner's CVSS score, else None."""
+    ids = {f.cve_id for f in findings if f.cve_id}
+    nvd = dict(db.execute(select(Cve.cve_id, Cve.cvss_score).where(Cve.cve_id.in_(ids))).all()) if ids else {}
+    return {f.id: nvd.get(f.cve_id) if nvd.get(f.cve_id) is not None else f.scanner_score for f in findings}
+
+
+def cvss_histogram(db: Session, findings: list[Finding]) -> dict:
+    """Open findings per 1-point CVSS bin, each bin tagged with the severity range of its lower bound."""
+    scores = list(cvss_scores(db, findings).values())
+    known = [s for s in scores if s is not None]
+    bins = [{"bucket": f"{i}–{i + 1}", "from": i, "to": i + 1, "range": cvss_range(max(i, 0.1)),
+             "count": sum(1 for s in known if i <= s < i + 1 or (i == 9 and s == 10.0))} for i in range(10)]
+    by_range = {r: sum(1 for s in known if cvss_range(s) == r) for r in ("Critical", "High", "Medium", "Low", "None")}
+    return {"bins": bins, "by_range": by_range, "scored": len(known), "unscored": len(scores) - len(known)}
 
 
 @router.get("/dashboard/overview")
@@ -57,6 +92,15 @@ def overview(days: int = Query(30, ge=7, le=365), p: Principal = Depends(require
                                  .group_by(Remediation.status)).all())
     last_scan = db.execute(select(ScanImport).where(ScanImport.tenant_id == p.tenant_id).order_by(ScanImport.id.desc())).scalars().first()
     top_assets = sorted(assets, key=lambda a: -a.risk_score)[:10]
+    per_asset: dict[int, dict] = {}
+    for f in findings:
+        e = per_asset.setdefault(f.asset_id, {"id": f.asset_id, "name": f.asset.name, "risk_score": f.asset.risk_score,
+                                              "open_findings": 0, **{b: 0 for b in BANDS}})
+        e["open_findings"] += 1
+        e[f.risk_band] = e.get(f.risk_band, 0) + 1
+    sq = scoped(select(Finding.status, func.count()).join(Asset, Asset.id == Finding.asset_id).where(
+        Finding.tenant_id == p.tenant_id, Asset.status != "decommissioned"), p).group_by(Finding.status)
+    status_counts = dict(db.execute(sq).all())
     from app.ml_serving.predictor import model_info
     from app.threat_intel.service import feed_health
     mi = model_info()
@@ -73,6 +117,9 @@ def overview(days: int = Query(30, ge=7, le=365), p: Principal = Depends(require
         "top_fix_first": [finding_out(f) for f in sorted(findings, key=lambda f: (-f.risk_score, f.due_date or now))[:10]],
         "top_assets": [{"id": a.id, "name": a.name, "risk_score": a.risk_score, "exposure": a.exposure,
                         "criticality": a.criticality} for a in top_assets],
+        "top_assets_by_findings": sorted(per_asset.values(), key=lambda e: (-e["open_findings"], -e["risk_score"]))[:8],
+        "status_counts": status_counts,
+        "cvss": cvss_histogram(db, findings),
         "remediation": rem_counts,
         "trend": trend(db, p, days),
         "last_scan": {"id": last_scan.id, "filename": last_scan.filename, "status": last_scan.status,
@@ -172,7 +219,10 @@ def ml_model(p: Principal = Depends(require("ml:read"))):
     md = info.get("metadata") or {}
     ci_path = get_settings().ivmp_model_dir.parent / "reports" / str(info.get("version")) / "confidence.json"
     confidence = json.loads(ci_path.read_text(encoding="utf-8")) if ci_path.is_file() else None
+    from ivmp_ml.features import human_name
+    shap_top = md.get("shap_global_top20") or {}
     return {k: v for k, v in info.items() if k != "metadata"} | {
+        "shap_global": [{"feature": f, "label": human_name(f), "mean_abs_shap": v} for f, v in shap_top.items()],
         "confidence": confidence,
         "target": md.get("target"), "trained_at": md.get("created_utc"), "features": md.get("features"),
         "epss_in_features": md.get("epss_in_features"), "threshold_f1_validation": md.get("threshold_f1_validation"),
