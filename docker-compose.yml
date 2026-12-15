@@ -63,7 +63,7 @@ services:
     <<: *backend
     command: ["api"]
     ports:
-      - "127.0.0.1:8000:8000"                # API for scripts / CI gate on this host; browsers use the frontend proxy
+      - "127.0.0.1:${IVMP_API_PORT:-8000}:8000"   # API for scripts / CI gate on this host; browsers use the frontend proxy
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }

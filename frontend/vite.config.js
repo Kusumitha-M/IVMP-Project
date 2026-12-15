@@ -6,5 +6,6 @@ export default defineConfig({
   plugins: [react()],
   build: { rollupOptions: { output: { manualChunks: { charts: ["recharts"], vendor: ["react", "react-dom", "react-router-dom"] } } } },
   server: { port: 5173, proxy: { "/api": process.env.VITE_API_PROXY || "http://localhost:8000" } },
-  test: { environment: "jsdom", globals: true, setupFiles: "./src/test-setup.js" },
+  // e2e/ holds Playwright specs (run with `npx playwright test`), not Vitest tests
+  test: { environment: "jsdom", globals: true, setupFiles: "./src/test-setup.js", include: ["src/**/*.test.{js,jsx}"] },
 });
